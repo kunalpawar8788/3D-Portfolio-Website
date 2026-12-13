@@ -5,11 +5,8 @@ import { FiClock } from "react-icons/fi";
 
 const ProjectCard = ({ project, index }) => {
   const [rotate, setRotate] = useState({ x: 0, y: 0 });
-  const fallbackQuery = encodeURIComponent(
-    `${project.title || "software project"}, ${project.techStack?.join(", ") || "web development"}`
-  );
-  const fallbackSeed = project._id || project.title?.length || 1;
-  const fallbackImage = `https://source.unsplash.com/1600x900/?${fallbackQuery}&sig=${fallbackSeed}`;
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(project.image) && !imageFailed;
   const updatedDate = project.updatedAt ? new Date(project.updatedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : null;
 
   const onMove = (event) => {
@@ -34,7 +31,7 @@ const ProjectCard = ({ project, index }) => {
     >
       <div className="relative h-full rounded-2xl bg-transparent p-4 md:p-5">
         <div
-          className="relative overflow-hidden rounded-xl flex items-center justify-center bg-gradient-to-br from-black/70 via-black/45 to-black/30"
+          className="relative aspect-video overflow-hidden rounded-xl flex items-center justify-center bg-gradient-to-br from-black/70 via-black/45 to-black/30"
           onMouseMove={onMove}
           onMouseLeave={onLeave}
           style={{
@@ -44,7 +41,18 @@ const ProjectCard = ({ project, index }) => {
             transform: `perspective(900px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
           }}
         >
-          <FaGithub size={48} className="text-white/20" />
+          {showImage ? (
+            <img
+              src={project.image}
+              alt={`${project.title} preview`}
+              loading="lazy"
+              decoding="async"
+              onError={() => setImageFailed(true)}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <FaGithub size={48} className="text-white/20" />
+          )}
         </div>
 
         <h3 className="mt-4 font-display text-[1.35rem] leading-tight text-white">{project.title}</h3>

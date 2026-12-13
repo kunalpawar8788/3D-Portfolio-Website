@@ -8,15 +8,12 @@ const toTitleCase = (value) =>
     .trim()
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
+// GitHub's social preview image for the repo. Uses the custom social preview
+// if one is set, otherwise GitHub generates a card with the repo name and stats.
 const buildProjectImageUrl = (repo) => {
-  const keywords = [repo.name, repo.language, ...(repo.topics || [])]
-    .filter(Boolean)
-    .map((item) => String(item).toLowerCase().replace(/[-_]/g, " "));
-
-  const query = encodeURIComponent(keywords.join(", "));
-  const seed = repo.id || repo.name.length;
-
-  return `https://source.unsplash.com/1600x900/?${query}&sig=${seed}`;
+  const owner = repo.owner?.login || GITHUB_USERNAME;
+  const cacheKey = repo.pushed_at || repo.updated_at || repo.id || "1";
+  return `https://opengraph.githubassets.com/${encodeURIComponent(cacheKey)}/${owner}/${repo.name}`;
 };
 
 const mapGithubRepoToProject = (repo) => {
