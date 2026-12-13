@@ -1,93 +1,112 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { FaCodeBranch, FaExternalLinkAlt, FaGithub, FaStar } from "react-icons/fa";
-import { FiClock } from "react-icons/fi";
+import { FaCodeBranch, FaGithub, FaStar } from "react-icons/fa";
+import { FiArrowUpRight, FiClock } from "react-icons/fi";
+
+import TiltCard from "./TiltCard";
+
+const CATEGORY_LABEL = {
+  ai: { text: "AI / LLM", tone: "!border-violet-400/40 !bg-violet-500/15 !text-violet-200" },
+  fullstack: { text: "Full Stack", tone: "!border-sky-400/40 !bg-sky-500/15 !text-sky-200" },
+  other: { text: "Project", tone: "" },
+};
 
 const ProjectCard = ({ project, index }) => {
-  const [rotate, setRotate] = useState({ x: 0, y: 0 });
-  const fallbackQuery = encodeURIComponent(
-    `${project.title || "software project"}, ${project.techStack?.join(", ") || "web development"}`
-  );
-  const fallbackSeed = project._id || project.title?.length || 1;
-  const fallbackImage = `https://source.unsplash.com/1600x900/?${fallbackQuery}&sig=${fallbackSeed}`;
-  const updatedDate = project.updatedAt ? new Date(project.updatedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : null;
-
-  const onMove = (event) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    const rotateX = ((y / rect.height) - 0.5) * -10;
-    const rotateY = ((x / rect.width) - 0.5) * 10;
-    setRotate({ x: rotateX, y: rotateY });
-  };
-
-  const onLeave = () => setRotate({ x: 0, y: 0 });
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(project.image) && !imageFailed;
+  const category = CATEGORY_LABEL[project.category] || CATEGORY_LABEL.other;
+  const updated = project.updatedAt
+    ? new Date(project.updatedAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+    : null;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.6, delay: index * 0.08 }}
-      className="group relative overflow-hidden rounded-2xl border border-cyan-200/30 bg-transparent shadow-[0_0_14px_rgba(103,232,249,0.1)]"
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.6, delay: (index % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className="h-full"
     >
-      <div className="relative h-full rounded-2xl bg-transparent p-4 md:p-5">
-        <div
-          className="relative overflow-hidden rounded-xl flex items-center justify-center bg-gradient-to-br from-black/70 via-black/45 to-black/30"
-          onMouseMove={onMove}
-          onMouseLeave={onLeave}
-          style={{
-            transformStyle: "preserve-3d",
-            willChange: "transform",
-            backfaceVisibility: "hidden",
-            transform: `perspective(900px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
-          }}
-        >
-          <FaGithub size={48} className="text-white/20" />
-        </div>
-
-        <h3 className="mt-4 font-display text-[1.35rem] leading-tight text-white">{project.title}</h3>
-        <p className="mt-2.5 line-clamp-3 text-sm leading-6 text-white/70">{project.description}</p>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-white/70">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200/30 bg-transparent px-3 py-1 text-white/80 shadow-[0_0_10px_rgba(103,232,249,0.08)]">
-            <FaStar size={11} className="text-white/80" /> {project.stars ?? 0}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200/30 bg-transparent px-3 py-1 text-white/80 shadow-[0_0_10px_rgba(103,232,249,0.08)]">
-            <FaCodeBranch size={11} className="text-white/80" /> {project.forks ?? 0}
-          </span>
-          {updatedDate && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200/30 bg-transparent px-3 py-1 text-white/80 shadow-[0_0_10px_rgba(103,232,249,0.08)]">
-              <FiClock size={11} className="text-white/80" /> {updatedDate}
-            </span>
+      <TiltCard as="article" max={7} className="glass glow-border flex h-full flex-col overflow-hidden rounded-3xl">
+        <div className="relative aspect-[1.9/1] overflow-hidden" style={{ transform: "translateZ(20px)" }}>
+          {showImage ? (
+            <img
+              src={project.image}
+              alt={`${project.title} preview`}
+              loading="lazy"
+              decoding="async"
+              width="1200"
+              height="630"
+              onError={() => setImageFailed(true)}
+              className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-electric/20 via-ink-800 to-violet/20">
+              <FaGithub size={44} className="text-white/25" aria-hidden="true" />
+            </div>
           )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/10 to-transparent" />
+          <span className={`chip absolute left-4 top-4 backdrop-blur-md ${category.tone}`}>{category.text}</span>
         </div>
 
-        {/* Tech tags removed per request to simplify GitHub card */}
+        <div className="relative z-10 flex flex-1 flex-col p-6">
+          <h3 className="font-display text-xl font-semibold leading-snug text-white">{project.title}</h3>
+          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-400">{project.description}</p>
 
-        <div className="mt-4 flex items-center gap-2.5 border-t border-white/10 pt-3.5">
-          {project.liveUrl ? (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-cyan-200/40 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-white/85 transition hover:border-cyan-100/85 hover:shadow-[0_0_18px_rgba(103,232,249,0.18)]"
-            >
-              Live Demo <FaExternalLinkAlt size={12} />
-            </a>
-          ) : null}
-          <a
-            href={project.githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-cyan-200/40 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-white/85 transition hover:border-cyan-100/85 hover:shadow-[0_0_18px_rgba(103,232,249,0.18)]"
-          >
-            Code <FaGithub size={14} />
-          </a>
+          {project.techStack?.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technology stack">
+              {project.techStack.map((tech) => (
+                <li key={tech} className="rounded-md border border-white/5 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-auto pt-6">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1.5" title="Stars">
+                <FaStar aria-hidden="true" /> {project.stars ?? 0}
+              </span>
+              <span className="inline-flex items-center gap-1.5" title="Forks">
+                <FaCodeBranch aria-hidden="true" /> {project.forks ?? 0}
+              </span>
+              {updated && (
+                <span className="inline-flex items-center gap-1.5" title="Last updated">
+                  <FiClock aria-hidden="true" /> {updated}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-5 flex items-center gap-2 border-t border-white/5 pt-5">
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor-label="Code"
+                className="btn btn-ghost !px-4 !py-2 text-sm"
+                aria-label={`${project.title} source code on GitHub`}
+              >
+                <FaGithub /> Code
+              </a>
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor-label="Live"
+                  className="btn btn-primary !px-4 !py-2 text-sm"
+                  aria-label={`${project.title} live demo`}
+                >
+                  Live Demo <FiArrowUpRight />
+                </a>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </motion.article>
+      </TiltCard>
+    </motion.li>
   );
 };
 

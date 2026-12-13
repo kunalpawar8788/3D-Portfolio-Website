@@ -10,9 +10,11 @@ export default defineConfig({
     },
     rollupOptions: {
       output: {
+        // Three.js / R3F are only reached through lazy imports (hero scene, globe),
+        // so Rollup keeps them out of the initial bundle. Don't force them into a
+        // manual chunk, or the entry ends up preloading them.
         manualChunks: {
-          "three-vendor": ["three", "@react-three/fiber", "@react-three/drei"],
-          "animation": ["framer-motion", "gsap"],
+          animation: ["framer-motion", "gsap", "lenis"],
         },
       },
     },

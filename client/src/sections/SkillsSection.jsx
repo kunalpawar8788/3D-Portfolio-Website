@@ -1,145 +1,105 @@
-import { motion } from "framer-motion";
-import { useMemo, useState } from "react";
-import { FaBootstrap, FaCode, FaCodeBranch, FaCss3Alt, FaDatabase, FaJava, FaLayerGroup, FaMobileAlt, FaServer, FaTools, FaWindowRestore } from "react-icons/fa";
-import {
-  SiDocker,
-  SiExpress,
-  SiFirebase,
-  SiGit,
-  SiGithubactions,
-  SiHtml5,
-  SiJavascript,
-  SiMongodb,
-  SiMysql,
-  SiNodedotjs,
-  SiPhp,
-  SiPython,
-  SiReact,
-  SiTailwindcss,
-} from "react-icons/si";
+import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
+import { useState } from "react";
+import { FaBrain, FaRobot } from "react-icons/fa";
+import { FiCloud, FiCode, FiDatabase, FiLayout, FiSearch, FiServer, FiShield, FiTool } from "react-icons/fi";
+import { HiSparkles } from "react-icons/hi2";
 
-const skillGroups = {
-  languages: [
-    { name: "SQL", level: "Advanced", icon: SiMysql },
-    { name: "Python", level: "Intermediate", icon: SiPython },
-    { name: "JavaScript", level: "Expert", icon: SiJavascript },
-    { name: "Java", level: "Intermediate", icon: FaJava },
-  ],
-  frontend: [
-    { name: "HTML", level: "Expert", icon: SiHtml5 },
-    { name: "CSS", level: "Expert", icon: FaCss3Alt },
-    { name: "JavaScript", level: "Expert", icon: SiJavascript },
-    { name: "Tkinter", level: "Intermediate", icon: FaWindowRestore },
-    { name: "React.js", level: "Expert", icon: SiReact },
-    { name: "Bootstrap", level: "Advanced", icon: FaBootstrap },
-    { name: "Tailwind CSS", level: "Expert", icon: SiTailwindcss },
-    { name: "Responsive Design", level: "Expert", icon: FaMobileAlt },
-  ],
-  backend: [
-    { name: "NodeJS", level: "Expert", icon: SiNodedotjs },
-    { name: "Php (Basics)", level: "Basic", icon: SiPhp },
-    { name: "RESTful API", level: "Advanced", icon: FaServer },
-    { name: "ExpressJS", level: "Advanced", icon: SiExpress },
-    { name: "Java", level: "Intermediate", icon: FaJava },
-    { name: "Python", level: "Intermediate", icon: SiPython },
-    { name: "Version Control", level: "Advanced", icon: FaCodeBranch },
-    { name: "Git", level: "Advanced", icon: SiGit },
-  ],
-  database: [
-    { name: "MongoDB", level: "Advanced", icon: SiMongodb },
-    { name: "MySQL", level: "Intermediate", icon: SiMysql },
-    { name: "Firebase", level: "Intermediate", icon: SiFirebase },
-  ],
-  devops: [
-    { name: "Docker", level: "Intermediate", icon: SiDocker },
-    { name: "GitHub Actions", level: "Intermediate", icon: SiGithubactions },
-    { name: "CI/CD", level: "Intermediate", icon: FaTools },
-  ],
+import SectionHeading from "../components/SectionHeading";
+import { skillCategories } from "../data/portfolio";
+
+const ICONS = {
+  code: FiCode,
+  brain: FaBrain,
+  sparkles: HiSparkles,
+  robot: FaRobot,
+  server: FiServer,
+  layout: FiLayout,
+  database: FiDatabase,
+  cloud: FiCloud,
+  tools: FiTool,
+  search: FiSearch,
+  shield: FiShield,
 };
 
-const tabs = [
-  { key: "languages", label: "Languages", icon: FaCode, accent: "text-violet-300" },
-  { key: "frontend", label: "Frontend", icon: FaLayerGroup, accent: "text-sky-300" },
-  { key: "backend", label: "Backend", icon: FaServer, accent: "text-emerald-300" },
-  { key: "database", label: "Database", icon: FaDatabase, accent: "text-yellow-300" },
-  { key: "devops", label: "DevOps & Tools", icon: FaTools, accent: "text-orange-300" },
-];
+// Highlight the AI categories in the bento layout.
+const WIDE = new Set(["genai", "rag"]);
 
-const SkillsSection = () => {
-  const [activeTab, setActiveTab] = useState("frontend");
-
-  const activeSkills = useMemo(() => skillGroups[activeTab] || [], [activeTab]);
+const SkillCard = ({ category, index, active, onActivate }) => {
+  const Icon = ICONS[category.icon] || FiCode;
+  const mx = useMotionValue(-200);
+  const my = useMotionValue(-200);
+  const spotlight = useMotionTemplate`radial-gradient(320px circle at ${mx}px ${my}px, rgba(99,102,241,0.18), transparent 60%)`;
 
   return (
-    <section id="skills" className="section-fade relative overflow-hidden px-6 py-18 md:px-12 lg:px-20">
-      <div className="relative z-10 mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-5xl rounded-[2rem] border border-white/10 bg-black/42 p-4 backdrop-blur-sm md:p-6"
-        >
-          <div className="mb-6 text-center">
-            <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.45rem)] font-bold text-white">
-              Tech <span className="text-[#4dff81]">Arsenal</span>
-            </h2>
-          </div>
+    <motion.article
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, delay: (index % 3) * 0.08 }}
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        mx.set(event.clientX - rect.left);
+        my.set(event.clientY - rect.top);
+      }}
+      onPointerEnter={onActivate}
+      onFocus={onActivate}
+      tabIndex={0}
+      aria-label={`${category.title}: ${category.skills.join(", ")}`}
+      className={`group glass glow-border relative overflow-hidden rounded-3xl p-6 transition-transform duration-500 hover:-translate-y-1 ${
+        WIDE.has(category.key) ? "md:col-span-2 lg:col-span-1" : ""
+      } ${active ? "ring-1 ring-sky-400/30" : ""}`}
+    >
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: spotlight }} />
+      <div className="relative">
+        <div className="flex items-center justify-between">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-electric/20 to-violet/30 text-xl text-sky-200 transition-all duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 group-hover:text-white">
+            <Icon />
+          </span>
+          <span className="font-mono text-xs text-slate-600">{String(index + 1).padStart(2, "0")}</span>
+        </div>
+        <h3 className="mt-5 font-display text-lg font-semibold text-white">{category.title}</h3>
+        <ul className="mt-4 flex flex-wrap gap-2" aria-hidden="true">
+          {category.skills.map((skill, skillIndex) => (
+            <motion.li
+              key={skill}
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.2 + skillIndex * 0.04 }}
+              className="chip transition-colors duration-300 group-hover:border-sky-400/30 group-hover:text-white"
+            >
+              {skill}
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+    </motion.article>
+  );
+};
 
-          <div className="mb-6 flex flex-wrap items-center justify-center gap-2 md:gap-2.5">
-            {tabs.map((tab) => {
-              const TabIcon = tab.icon;
-              const isActive = tab.key === activeTab;
+const SkillsSection = () => {
+  const [active, setActive] = useState(skillCategories[0].key);
 
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                    isActive
-                      ? "border-white/35 bg-white/12 text-white shadow-[0_0_18px_rgba(77,255,129,0.18)]"
-                      : "border-white/15 bg-transparent text-white/65 hover:border-white/28 hover:text-white/90"
-                  }`}
-                >
-                  <TabIcon className={isActive ? "text-white" : tab.accent} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+  return (
+    <section id="skills" className="section">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading
+          eyebrow="03 · Skills"
+          title="A toolkit from model to production"
+          subtitle="Nine areas I work across, from LLMs, RAG and evaluation to the Python, APIs and cloud that put them in front of people."
+        />
 
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {activeSkills.map((skill, index) => {
-              const SkillIcon = skill.icon;
-
-              return (
-                <motion.div
-                  key={`${activeTab}-${skill.name}`}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  whileHover={{ y: -3, scale: 1.01 }}
-                  className="group rounded-2xl bg-black/35 p-3 transition hover:shadow-[0_0_20px_rgba(77,255,129,0.12)]"
-                >
-                  <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-black/60 text-lg text-white/80 transition group-hover:text-[#7fff9f]">
-                    <SkillIcon />
-                  </div>
-                  <p className="text-center font-display text-[1.05rem] text-white">{skill.name}</p>
-                  <p className="mt-1 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white/45">
-                    {skill.level}
-                  </p>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        </motion.div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {skillCategories.map((category, index) => (
+            <SkillCard
+              key={category.key}
+              category={category}
+              index={index}
+              active={active === category.key}
+              onActivate={() => setActive(category.key)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

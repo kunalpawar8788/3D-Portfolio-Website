@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const COLORS = ["#FF4D4F", "#FFD700", "#7CFC00", "#00BFFF", "#FF69B4", "#FFA500"];
+const COLORS = ["#3b82f6", "#8b5cf6", "#22d3ee", "#a78bfa", "#60a5fa", "#e0e7ff"];
 
 const ConfettiBlast = ({ x = 0, y = 0, count = 18, onComplete }) => {
   useEffect(() => {

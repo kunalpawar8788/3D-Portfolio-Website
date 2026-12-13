@@ -1,249 +1,354 @@
-import { motion } from "framer-motion";
-import { useState, useRef } from "react";
-import ConfettiBlast from "../components/ConfettiBlast";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { Suspense, lazy, useRef, useState } from "react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
-import { FiDownload, FiMail, FiPhone, FiSend } from "react-icons/fi";
+import { FiAlertCircle, FiArrowUpRight, FiCheckCircle, FiDownload, FiMail, FiPhone, FiSend } from "react-icons/fi";
 
+import ConfettiBlast from "../components/ConfettiBlast";
+import MagneticButton from "../components/MagneticButton";
+import SectionHeading from "../components/SectionHeading";
+import { profile } from "../data/portfolio";
+import { useWebGLSupport } from "../hooks/useWebGLSupport";
 import { submitContact } from "../utils/api";
 
-const initialForm = {
-  name: "",
-  email: "",
-  subject: "Project / Freelance Inquiry",
-  message: "",
+const GlobeScene = lazy(() => import("../components/GlobeScene"));
+
+const SUBJECTS = ["Project / Freelance Inquiry", "Job Opportunity", "Collaboration", "General Question"];
+const MESSAGE_MAX = 2000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const initialForm = { name: "", email: "", subject: SUBJECTS[0], message: "", website: "" };
+
+const validateField = (name, value) => {
+  const trimmed = value.trim();
+  switch (name) {
+    case "name":
+      if (!trimmed) return "Please enter your name.";
+      if (trimmed.length < 2) return "Name should be at least 2 characters.";
+      return "";
+    case "email":
+      if (!trimmed) return "Please enter your email.";
+      if (!EMAIL_PATTERN.test(trimmed)) return "Please enter a valid email address.";
+      return "";
+    case "message":
+      if (!trimmed) return "Please write a message.";
+      if (trimmed.length < 10) return "Message should be at least 10 characters.";
+      if (trimmed.length > MESSAGE_MAX) return `Message should be under ${MESSAGE_MAX} characters.`;
+      return "";
+    default:
+      return "";
+  }
 };
 
+const CHANNELS = [
+  { label: "Email", value: profile.email, href: `mailto:${profile.email}`, icon: FiMail },
+  { label: "Phone", value: profile.phone, href: profile.phoneHref, icon: FiPhone },
+  { label: "GitHub", value: `@${profile.githubHandle}`, href: profile.github, icon: FaGithub, external: true },
+  { label: "LinkedIn", value: "Kunal Pawar", href: profile.linkedin, icon: FaLinkedinIn, external: true },
+];
+
+const Field = ({ id, label, error, children, hint }) => (
+  <div>
+    <div className="mb-2 flex items-center justify-between">
+      <label htmlFor={id} className="text-sm font-medium text-slate-300">
+        {label}
+      </label>
+      {hint}
+    </div>
+    {children}
+    <AnimatePresence>
+      {error && (
+        <motion.p
+          id={`${id}-error`}
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          className="mt-1.5 flex items-center gap-1.5 text-xs text-red-300"
+        >
+          <FiAlertCircle aria-hidden="true" /> {error}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  </div>
+);
+
 const ContactSection = () => {
-  const [formData, setFormData] = useState(initialForm);
-  const [status, setStatus] = useState({ type: "", message: "" });
-  const [submitting, setSubmitting] = useState(false);
-  const [confetti, setConfetti] = useState(null);
+  const sectionRef = useRef(null);
   const submitRef = useRef(null);
+  const nearView = useInView(sectionRef, { once: true, margin: "400px 0px" });
+  const inView = useInView(sectionRef, { amount: 0.05 });
+  const webgl = useWebGLSupport();
+
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [status, setStatus] = useState({ type: "idle", message: "" });
+  const [confetti, setConfetti] = useState(null);
 
   const onChange = (event) => {
     const { name, value } = event.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (touched[name]) setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+    if (status.type === "error") setStatus({ type: "idle", message: "" });
   };
 
-  const validate = () => {
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      return "Please complete all fields.";
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      return "Please enter a valid email address.";
-    }
-
-    if (formData.message.trim().length < 10) {
-      return "Message should be at least 10 characters.";
-    }
-
-    return "";
+  const onBlur = (event) => {
+    const { name, value } = event.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
   const onSubmit = async (event) => {
     event.preventDefault();
 
-    const validationError = validate();
-    if (validationError) {
-      setStatus({ type: "error", message: validationError });
+    const nextErrors = {
+      name: validateField("name", form.name),
+      email: validateField("email", form.email),
+      message: validateField("message", form.message),
+    };
+    setErrors(nextErrors);
+    setTouched({ name: true, email: true, message: true });
+
+    const firstInvalid = Object.keys(nextErrors).find((key) => nextErrors[key]);
+    if (firstInvalid) {
+      document.getElementById(`contact-${firstInvalid}`)?.focus();
+      setStatus({ type: "error", message: "Please fix the highlighted fields." });
+      return;
+    }
+
+    // Honeypot: real visitors never see or fill this field.
+    if (form.website) {
+      setStatus({ type: "success", message: "Thanks! Your message has been sent." });
+      setForm(initialForm);
       return;
     }
 
     try {
-      setSubmitting(true);
-      setStatus({ type: "", message: "" });
+      setStatus({ type: "loading", message: "" });
       await submitContact({
-        name: formData.name,
-        email: formData.email,
-        message: `[${formData.subject}] ${formData.message}`,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        message: `[${form.subject}] ${form.message.trim()}`,
       });
-      setStatus({ type: "success", message: "Message sent successfully." });
-      setFormData(initialForm);
-      // Trigger confetti near submit button
-      try {
-        const rect = submitRef.current && submitRef.current.getBoundingClientRect();
-        if (rect) {
-          setConfetti({ x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) });
-        } else {
-          setConfetti({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-        }
-      } catch (e) {
-        setConfetti({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-      }
+      setStatus({ type: "success", message: "Thanks! Your message has been sent. I'll get back to you soon." });
+      setForm(initialForm);
+      setTouched({});
+      setErrors({});
+      const rect = submitRef.current?.getBoundingClientRect();
+      setConfetti(
+        rect
+          ? { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) }
+          : { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+      );
     } catch (error) {
-      setStatus({ type: "error", message: error.message || "Failed to submit message." });
-    } finally {
-      setSubmitting(false);
+      setStatus({ type: "error", message: error.message || "Something went wrong. Please try again." });
     }
   };
 
+  const loading = status.type === "loading";
+
   return (
-    <section id="contact" className="section-fade contact-grid relative overflow-hidden px-6 py-18 pb-22 md:px-12 lg:px-20">
-      {/* Bright radial gradients for section lighting */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(47,230,122,0.15),transparent_60%)] blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(198,222,69,0.12),transparent_60%)] blur-3xl" />
-        <div className="absolute bottom-0 left-1/2 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(77,255,129,0.1),transparent_60%)] blur-3xl" />
-      </div>
-      <div className="mx-auto max-w-6xl relative z-10">
-        <div className="text-center">
-          <h2 className="font-display text-[clamp(2rem,4.8vw,4rem)] font-bold text-white">
-            Get in <span className="bg-gradient-to-r from-[#2fe67a] to-[#c6de45] bg-clip-text text-transparent">Touch</span>
-          </h2>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#2fe67a]/40 bg-[#2fe67a]/10 px-4 py-2 text-sm font-semibold text-[#6bffa0]">
-            <span className="h-2 w-2 rounded-full bg-[#2fe67a]" />
-            Open to Opportunities
-          </div>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-white/75 md:text-xl">
-            Let&apos;s discuss your next project, career opportunity, or just say hi
-          </p>
-        </div>
+    <section id="contact" ref={sectionRef} className="section overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/3 h-[50rem] w-[50rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.12),transparent_60%)]"
+      />
+      <div className="relative mx-auto max-w-7xl">
+        <SectionHeading
+          eyebrow="08 · Contact"
+          title="Let's build something intelligent"
+          subtitle="Have a role, a project or an idea involving AI or full stack work? Send a message and I'll get back to you."
+        />
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_1fr]"
-        >
-          <form onSubmit={onSubmit} className="space-y-4 pb-8 md:pb-12">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-semibold text-white/95">
-                Name <span className="text-red-400">*</span>
-                <input
-                  name="name"
-                  value={formData.name}
-                  onChange={onChange}
-                   className="mt-2 w-full rounded-xl border border-white/30 bg-transparent px-4 py-3 text-white outline-none transition placeholder:text-white/60 focus:border-[#4dff81]/90 focus:shadow-[0_0_20px_rgba(77,255,129,0.35)]"
-                  placeholder="Your name"
-                />
-              </label>
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+          <div className="flex flex-col">
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {CHANNELS.map((channel, index) => {
+                const Icon = channel.icon;
+                return (
+                  <motion.li
+                    key={channel.label}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.07 }}
+                  >
+                    <a
+                      href={channel.href}
+                      {...(channel.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                      className="glass glow-border group flex items-center gap-4 rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-electric/25 to-violet/25 text-sky-200 transition-colors group-hover:text-white">
+                        <Icon aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs uppercase tracking-[0.16em] text-slate-500">{channel.label}</span>
+                        <span className="block truncate text-sm text-slate-200">{channel.value}</span>
+                      </span>
+                      <FiArrowUpRight className="ml-auto shrink-0 text-slate-500 transition group-hover:text-sky-300" aria-hidden="true" />
+                    </a>
+                  </motion.li>
+                );
+              })}
+            </ul>
 
-              <label className="text-sm font-semibold text-white/95">
-                Email <span className="text-red-400">*</span>
-                <input
-                  name="email"
-                  value={formData.email}
-                  onChange={onChange}
-                   className="mt-2 w-full rounded-xl border border-white/30 bg-transparent px-4 py-3 text-white outline-none transition placeholder:text-white/60 focus:border-[#4dff81]/90 focus:shadow-[0_0_20px_rgba(77,255,129,0.35)]"
-                  placeholder="Your email"
-                />
-              </label>
-            </div>
-
-            <label className="block text-sm font-semibold text-white/95">
-              What's this regarding?
-              <select
-                name="subject"
-                value={formData.subject}
-                onChange={onChange}
-                 className="mt-2 w-full rounded-xl border border-white/30 bg-transparent px-4 py-3 text-white outline-none transition focus:border-[#4dff81]/90 focus:shadow-[0_0_20px_rgba(77,255,129,0.35)]"
-              >
-                <option value="Project / Freelance Inquiry">Project / Freelance Inquiry</option>
-                <option value="Job Opportunity">Job Opportunity</option>
-                <option value="Collaboration">Collaboration</option>
-                <option value="General Question">General Question</option>
-              </select>
-            </label>
-
-            <label className="block text-sm font-semibold text-white/95">
-              Message <span className="text-red-400">*</span>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={onChange}
-                rows={5}
-                 className="mt-2 w-full rounded-xl border border-white/30 bg-transparent px-4 py-3 text-white outline-none transition placeholder:text-white/60 focus:border-[#4dff81]/90 focus:shadow-[0_0_20px_rgba(77,255,129,0.35)]"
-                placeholder="Tell me about your project, idea, or just ask me anything..."
-              />
-            </label>
-
-            {status.message && (
-              <p className={`text-sm ${status.type === "error" ? "text-red-300" : "text-[#73ff9f]"}`}>
-                {status.message}
-              </p>
-            )}
-
-            <button
-              disabled={submitting}
-              ref={submitRef}
-              onClick={() => {
-                try {
-                  const rect = submitRef.current && submitRef.current.getBoundingClientRect();
-                  if (rect) setConfetti({ x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) });
-                } catch (e) {
-                  setConfetti({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-                }
-              }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2fd36d] to-[#d9ce3d] px-6 py-3.5 text-[1.6rem] font-semibold text-black transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 md:text-3xl"
-              type="submit"
+            <a
+              href={profile.resume}
+              download="Kunal_Pawar_Resume.pdf"
+              className="glass glow-border group mt-3 flex items-center justify-between gap-4 rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1"
             >
-              <FiSend className="text-xl md:text-2xl" />
-              {submitting ? "Sending..." : "Send Message"}
-            </button>
-          </form>
+              <span>
+                <span className="block font-display text-white">Download my resume</span>
+                <span className="block text-sm text-slate-400">PDF · experience, skills and projects</span>
+              </span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-electric to-violet text-white">
+                <FiDownload aria-hidden="true" />
+              </span>
+            </a>
 
-          <div className="space-y-4">
-            <div>
-              <p className="mb-3 text-4xl font-display font-semibold text-white md:text-5xl">Find me on</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <a
-                  href="https://github.com/kunalpawar8788"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 rounded-xl border border-white/25 bg-transparent px-4 py-4 text-white transition hover:border-[#4dff81]/70 hover:shadow-[0_0_20px_rgba(77,255,129,0.2)]"
-                >
-                  <FaGithub className="text-lg" />
-                  <span className="font-semibold">GitHub</span>
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/kunal-pawar-309431311/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 rounded-xl border border-white/25 bg-transparent px-4 py-4 text-white transition hover:border-[#4dff81]/70 hover:shadow-[0_0_20px_rgba(77,255,129,0.2)]"
-                >
-                  <FaLinkedinIn className="text-lg" />
-                  <span className="font-semibold">LinkedIn</span>
-                </a>
-                <a
-                  href="mailto:kunalpawar8805@gmail.com"
-                  className="sm:col-span-2 flex items-center gap-3 rounded-xl border border-white/30 bg-transparent px-4 py-4 text-white transition hover:border-[#4dff81]/80 hover:shadow-[0_0_25px_rgba(77,255,129,0.35)]"
-                >
-                  <FiMail className="text-lg" />
-                  <span className="font-semibold">Email</span>
-                </a>
-                <a
-                  href="tel:+918788272946"
-                  className="sm:col-span-2 flex items-center gap-3 rounded-xl border border-white/30 bg-transparent px-4 py-4 text-white transition hover:border-[#4dff81]/80 hover:shadow-[0_0_25px_rgba(77,255,129,0.35)]"
-                >
-                  <FiPhone className="text-lg" />
-                  <span className="font-semibold">+91 8788272946</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="mb-8 rounded-2xl border border-white/30 bg-transparent px-6 pt-6 pb-3 shadow-[0_0_40px_rgba(47,230,122,0.15)] md:mb-0">
-              <p className="font-display text-3xl font-semibold text-white md:text-4xl">Download Resume</p>
-              <p className="mt-2 text-white/75">
-                Get a copy of my latest resume with all my experience and skills.
+            <div className="relative mt-6 hidden min-h-[320px] flex-1 sm:block">
+              {nearView && webgl ? (
+                <Suspense fallback={null}>
+                  <GlobeScene className="absolute inset-0" active={inView} />
+                </Suspense>
+              ) : (
+                <div className="fallback-orb absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 opacity-60" aria-hidden="true" />
+              )}
+              <p className="pointer-events-none absolute bottom-2 left-0 font-mono text-xs text-slate-500">
+                Based in {profile.location} · drag to rotate
               </p>
-              <a
-                href="/Kunal_Pawar_Resume.pdf"
-                download="Kunal_Pawar_Resume.pdf"
-                className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#2fe67a]/50 bg-[#2fe67a]/10 px-5 py-2.5 font-semibold text-[#6bffa0] transition hover:bg-[#2fe67a]/20"
-              >
-                <FiDownload />
-                Download CV
-              </a>
             </div>
           </div>
-        </motion.div>
-        {confetti && (
-          <ConfettiBlast x={confetti.x} y={confetti.y} onComplete={() => setConfetti(null)} />
-        )}
+
+          <motion.form
+            noValidate
+            onSubmit={onSubmit}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8 }}
+            className="glass-strong glow-border relative space-y-5 self-start rounded-[2rem] p-6 md:p-9"
+            aria-describedby="contact-status"
+          >
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="contact-name" label="Name" error={touched.name && errors.name}>
+                <input
+                  id="contact-name"
+                  name="name"
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  className="field"
+                  placeholder="Your name"
+                  aria-invalid={Boolean(touched.name && errors.name)}
+                  aria-describedby={touched.name && errors.name ? "contact-name-error" : undefined}
+                  required
+                />
+              </Field>
+              <Field id="contact-email" label="Email" error={touched.email && errors.email}>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  value={form.email}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  className="field"
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(touched.email && errors.email)}
+                  aria-describedby={touched.email && errors.email ? "contact-email-error" : undefined}
+                  required
+                />
+              </Field>
+            </div>
+
+            <Field id="contact-subject" label="What's this about?">
+              <select id="contact-subject" name="subject" value={form.subject} onChange={onChange} className="field appearance-none">
+                {SUBJECTS.map((subject) => (
+                  <option key={subject} value={subject} className="bg-ink-900">
+                    {subject}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            <Field
+              id="contact-message"
+              label="Message"
+              error={touched.message && errors.message}
+              hint={
+                <span className={`font-mono text-xs ${form.message.length > MESSAGE_MAX ? "text-red-300" : "text-slate-500"}`}>
+                  {form.message.length}/{MESSAGE_MAX}
+                </span>
+              }
+            >
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={6}
+                value={form.message}
+                onChange={onChange}
+                onBlur={onBlur}
+                className="field resize-y"
+                placeholder="Tell me about the role, project or idea..."
+                aria-invalid={Boolean(touched.message && errors.message)}
+                aria-describedby={touched.message && errors.message ? "contact-message-error" : undefined}
+                required
+              />
+            </Field>
+
+            {/* Honeypot field for bots */}
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={onChange} />
+            </div>
+
+            <div id="contact-status" role="status" aria-live="polite" className="min-h-[1.5rem]">
+              <AnimatePresence mode="wait">
+                {(status.type === "success" || status.type === "error") && (
+                  <motion.p
+                    key={status.type + status.message}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className={`flex items-start gap-2 rounded-xl border px-4 py-3 text-sm ${
+                      status.type === "success"
+                        ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                        : "border-red-400/30 bg-red-400/10 text-red-200"
+                    }`}
+                  >
+                    {status.type === "success" ? <FiCheckCircle className="mt-0.5 shrink-0" /> : <FiAlertCircle className="mt-0.5 shrink-0" />}
+                    {status.message}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <MagneticButton
+              ref={submitRef}
+              type="submit"
+              variant="primary"
+              strength={0.15}
+              disabled={loading}
+              className="w-full !py-4 text-base disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {loading ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                  Sending...
+                </>
+              ) : (
+                <>
+                  <FiSend aria-hidden="true" /> Send message
+                </>
+              )}
+            </MagneticButton>
+          </motion.form>
+        </div>
       </div>
+      {confetti && <ConfettiBlast x={confetti.x} y={confetti.y} onComplete={() => setConfetti(null)} />}
     </section>
   );
 };

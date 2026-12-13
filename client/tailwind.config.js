@@ -4,49 +4,46 @@ export default {
   theme: {
     extend: {
       colors: {
-        cyber: {
-          bg: "#000000",
-          panel: "rgba(255, 255, 255, 0.08)",
-          border: "rgba(255, 255, 255, 0.18)",
-          neon: "#00F5D4",
-          accent: "#FF7A18",
-          violet: "#7F5AF0"
-        }
+        ink: {
+          950: "#03040a",
+          900: "#060814",
+          800: "#0b0f1f",
+          700: "#11162b",
+          600: "#1a2140",
+        },
+        electric: "#3b82f6",
+        azure: "#60a5fa",
+        violet: "#8b5cf6",
+        cyan: "#22d3ee",
       },
       fontFamily: {
-        display: ["Syne", "sans-serif"],
-        body: ["Space Grotesk", "sans-serif"]
+        display: ["Sora", "Inter", "system-ui", "sans-serif"],
+        body: ["Inter", "system-ui", "sans-serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 30px rgba(0, 245, 212, 0.35)",
-        orangeGlow: "0 0 24px rgba(255, 122, 24, 0.35)"
+        glow: "0 0 40px -8px rgba(59, 130, 246, 0.55)",
+        violetGlow: "0 0 40px -8px rgba(139, 92, 246, 0.55)",
+        panel: "0 20px 60px -20px rgba(0, 0, 0, 0.7)",
       },
-      animation: {
-        float: "float 6s ease-in-out infinite",
-        blob: "blob 14s ease-in-out infinite",
-        pulseGlow: "pulseGlow 2.4s ease-in-out infinite",
-        gridPan: "gridPan 18s linear infinite"
+      backgroundImage: {
+        "accent-gradient": "linear-gradient(120deg, #3b82f6 0%, #8b5cf6 50%, #22d3ee 100%)",
       },
       keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-14px)" }
+        shimmer: {
+          "0%": { backgroundPosition: "0% 50%" },
+          "100%": { backgroundPosition: "200% 50%" },
         },
-        blob: {
-          "0%, 100%": { transform: "translate(0, 0) scale(1)", opacity: "0.38" },
-          "33%": { transform: "translate(28px, -26px) scale(1.14)", opacity: "0.58" },
-          "66%": { transform: "translate(-24px, 22px) scale(0.9)", opacity: "0.44" }
+        pulseRing: {
+          "0%": { transform: "scale(0.9)", opacity: "0.7" },
+          "100%": { transform: "scale(1.8)", opacity: "0" },
         },
-        pulseGlow: {
-          "0%, 100%": { boxShadow: "0 0 12px rgba(0, 245, 212, 0.25)" },
-          "50%": { boxShadow: "0 0 32px rgba(0, 245, 212, 0.55)" }
-        },
-        gridPan: {
-          "0%": { backgroundPosition: "0 0" },
-          "100%": { backgroundPosition: "120px 120px" }
-        }
-      }
-    }
+      },
+      animation: {
+        shimmer: "shimmer 6s linear infinite",
+        pulseRing: "pulseRing 2.2s ease-out infinite",
+      },
+    },
   },
   plugins: [],
 };

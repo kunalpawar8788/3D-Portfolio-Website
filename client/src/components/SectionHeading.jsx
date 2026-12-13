@@ -1,27 +1,38 @@
 import { motion } from "framer-motion";
 
-const SectionHeading = ({ title, subtitle }) => {
+import RevealText from "./RevealText";
+
+const SectionHeading = ({ eyebrow, title, subtitle, align = "left" }) => {
+  const alignment = align === "center" ? "mx-auto text-center items-center" : "items-start";
+
   return (
-    <div className="mb-10 max-w-3xl">
-      <motion.h2
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.7 }}
-        data-text={title}
-        className="glitch font-display text-2xl uppercase tracking-[0.07em] text-white md:text-4xl"
-      >
-        {title}
-      </motion.h2>
+    <div className={`mb-14 flex max-w-3xl flex-col ${alignment}`}>
       <motion.p
-        initial={{ opacity: 0, y: 16 }}
+        className="eyebrow flex items-center gap-3"
+        initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.7, delay: 0.1 }}
-        className="mt-3 text-sm text-white/70 md:text-base"
+        viewport={{ once: true, amount: 0.6 }}
+        transition={{ duration: 0.6 }}
       >
-        {subtitle}
+        <span className="h-px w-8 bg-gradient-to-r from-transparent to-sky-300" aria-hidden="true" />
+        {eyebrow}
       </motion.p>
+      <RevealText
+        as="h2"
+        text={title}
+        className="mt-4 font-display text-[clamp(2rem,4.6vw,3.6rem)] font-semibold leading-[1.05] text-white"
+      />
+      {subtitle && (
+        <motion.p
+          className="mt-5 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg"
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.7, delay: 0.15 }}
+        >
+          {subtitle}
+        </motion.p>
+      )}
     </div>
   );
 };
