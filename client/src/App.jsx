@@ -7,6 +7,8 @@ import Footer from "./components/Footer";
 import Loader from "./components/Loader";
 import Navbar from "./components/Navbar";
 import SceneBackground from "./components/SceneBackground";
+import SectionReveal from "./components/SectionReveal";
+import VelocityMarquee from "./components/VelocityMarquee";
 import ScrollProgress from "./components/ScrollProgress";
 import SmoothScroll from "./components/SmoothScroll";
 import HeroSection from "./sections/HeroSection";
@@ -19,6 +21,9 @@ const ProjectsSection = lazy(() => import("./sections/ProjectsSection"));
 const CertificationsSection = lazy(() => import("./sections/CertificationsSection"));
 const ResearchSection = lazy(() => import("./sections/ResearchSection"));
 const ContactSection = lazy(() => import("./sections/ContactSection"));
+
+const MARQUEE_TOP = ["Generative AI", "LLMs", "Agentic AI", "Prompt Engineering", "RAG"];
+const MARQUEE_BOTTOM = ["React", "Node.js", "Python", "MongoDB", "Three.js"];
 
 const SectionFallback = () => <div className="min-h-[60vh]" aria-hidden="true" />;
 
@@ -42,13 +47,28 @@ const App = () => {
       <main id="main" className="relative overflow-x-clip">
         <HeroSection ready={!loading} />
         <Suspense fallback={<SectionFallback />}>
-          <AboutSection />
-          <ExperienceSection />
-          <SkillsSection />
-          <ProjectsSection />
-          <CertificationsSection />
-          <ResearchSection />
-          <ContactSection />
+          <SectionReveal>
+            <AboutSection />
+          </SectionReveal>
+          <VelocityMarquee top={MARQUEE_TOP} bottom={MARQUEE_BOTTOM} />
+          <SectionReveal>
+            <ExperienceSection />
+          </SectionReveal>
+          <SectionReveal>
+            <SkillsSection />
+          </SectionReveal>
+          <SectionReveal>
+            <ProjectsSection />
+          </SectionReveal>
+          <SectionReveal>
+            <CertificationsSection />
+          </SectionReveal>
+          <SectionReveal>
+            <ResearchSection />
+          </SectionReveal>
+          <SectionReveal>
+            <ContactSection />
+          </SectionReveal>
         </Suspense>
       </main>
 

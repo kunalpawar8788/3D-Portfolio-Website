@@ -2,7 +2,9 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { Component, Suspense, lazy, useEffect, useState } from "react";
 
 import { useIsMobile, usePrefersReducedMotion } from "../hooks/useMediaQuery";
+import { useActiveSection } from "../hooks/useActiveSection";
 import { useWebGLSupport } from "../hooks/useWebGLSupport";
+import { STAGE_IDS } from "../three/stages";
 
 const HeroScene = lazy(() => import("../three/HeroScene"));
 
@@ -48,16 +50,17 @@ const SceneBackground = () => {
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
   const visible = usePageVisible();
+  const activeSection = useActiveSection(STAGE_IDS);
   const { scrollY } = useScroll();
   const vh = typeof window !== "undefined" ? window.innerHeight : 900;
-  const opacity = useTransform(scrollY, [0, vh * 0.9], [isMobile ? 0.6 : 1, isMobile ? 0.3 : 0.45]);
+  const opacity = useTransform(scrollY, [0, vh * 0.9], [isMobile ? 0.6 : 1, isMobile ? 0.35 : 0.6]);
 
   return (
     <motion.div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-[5]" style={{ opacity }}>
       {webgl ? (
         <SceneBoundary>
           <Suspense fallback={<SceneFallback />}>
-            <HeroScene active={visible} compact={isMobile} reducedMotion={reducedMotion} />
+            <HeroScene active={visible} compact={isMobile} reducedMotion={reducedMotion} stageId={activeSection || "home"} />
           </Suspense>
         </SceneBoundary>
       ) : (

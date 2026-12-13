@@ -5,6 +5,7 @@ import { FiArrowDown, FiArrowRight, FiDownload, FiMail } from "react-icons/fi";
 
 import MagneticButton from "../components/MagneticButton";
 import RevealText from "../components/RevealText";
+import ScrambleText from "../components/ScrambleText";
 import { profile } from "../data/portfolio";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
@@ -24,6 +25,8 @@ const useIstClock = () => {
   }, []);
   return time;
 };
+
+const FOCUS = ["Generative AI", "LLM applications", "Agentic workflows", "Prompt engineering", "Full stack products"];
 
 const fadeUp = (delay) => ({
   initial: { opacity: 0, y: 24 },
@@ -94,7 +97,13 @@ const HeroSection = ({ ready = true }) => {
                 ))}
               </motion.ul>
 
-              <motion.p {...fadeUp(base + 0.55)} className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 md:text-lg">
+              <motion.p {...fadeUp(base + 0.5)} className="mt-5 font-mono text-sm text-slate-400 md:text-base">
+                <span className="text-slate-500">&gt; currently building with </span>
+                <ScrambleText phrases={FOCUS} className="text-cyan-300" />
+                <span className="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-cyan-300/80" aria-hidden="true" />
+              </motion.p>
+
+              <motion.p {...fadeUp(base + 0.55)} className="mt-5 max-w-xl text-base leading-relaxed text-slate-400 md:text-lg">
                 {profile.intro}
               </motion.p>
 
@@ -133,6 +142,7 @@ const HeroSection = ({ ready = true }) => {
                 </MagneticButton>
                 <span className="ml-2 hidden h-px w-16 bg-gradient-to-r from-white/30 to-transparent sm:block" aria-hidden="true" />
                 <span className="hidden font-mono text-xs text-slate-500 sm:block">@{profile.githubHandle}</span>
+                <span className="ml-4 hidden font-mono text-xs text-slate-600 lg:block">· move your mouse or click to pulse the core</span>
               </motion.div>
             </>
           )}

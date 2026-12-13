@@ -1,7 +1,9 @@
 import { Float, MeshDistortMaterial } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+
+import { STAGES } from "./stages";
 
 // Pointer position shared by everything in the scene, in normalized device coords (-1..1).
 // Tracked on window so HTML layered over the canvas doesn't block it.
@@ -43,29 +45,95 @@ const makeGlowTexture = () => {
   return texture;
 };
 
-/** Central object: distorted glassy core, wireframe shell and orbiting rings. */
-const Core = ({ detail, drift = 2.5 }) => {
+const CoreGeometry = ({ shape, detail }) => {
+  switch (shape) {
+    case "torusKnot":
+      return <torusKnotGeometry args={[0.85, 0.3, detail * 8, detail * 2]} />;
+    case "knot2":
+      return <torusKnotGeometry args={[0.8, 0.22, detail * 8, detail * 2, 3, 4]} />;
+    case "octahedron":
+      return <octahedronGeometry args={[1.35, detail]} />;
+    case "torus":
+      return <torusGeometry args={[0.95, 0.42, detail * 3, detail * 6]} />;
+    case "dodecahedron":
+      return <dodecahedronGeometry args={[1.3, detail]} />;
+    case "sphere":
+      return <sphereGeometry args={[1.2, detail * 5, detail * 5]} />;
+    default:
+      return <icosahedronGeometry args={[1.25, detail]} />;
+  }
+};
+
+/**
+ * Central object: a glassy core that morphs into a new shape and colour for each
+ * section, wrapped in a wireframe shell and orbiting rings.
+ */
+const Core = ({ detail, stage, compact }) => {
   const group = useRef(null);
+  const morph = useRef(null);
   const shell = useRef(null);
   const ringA = useRef(null);
   const ringB = useRef(null);
+  const material = useRef(null);
+  const glowMaterial = useRef(null);
   const glow = useMemo(makeGlowTexture, []);
+  const [shownShape, setShownShape] = useState(stage.shape);
+  const targetColor = useMemo(() => new THREE.Color(), []);
+  const targetEmissive = useMemo(() => new THREE.Color(), []);
+  const pulse = useRef(0);
 
   useEffect(() => () => glow.dispose(), [glow]);
+
+  // Click anywhere in the hero to send a pulse through the core.
+  useEffect(() => {
+    const onClick = (event) => {
+      if (window.scrollY < window.innerHeight * 0.8 && !event.target.closest?.("a, button, input, textarea, select")) {
+        pulse.current = 1;
+      }
+    };
+    window.addEventListener("pointerdown", onClick);
+    return () => window.removeEventListener("pointerdown", onClick);
+  }, []);
 
   useFrame((state, delta) => {
     const progress = heroScrollProgress();
     const page = pageScrollProgress();
+    const t = state.clock.elapsedTime;
+    pulse.current = Math.max(0, pulse.current - delta * 1.6);
+
     if (group.current) {
-      // Follow the pointer with easing and spin as the visitor scrolls through the page.
       group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, pointer.x * 0.6 + page * Math.PI * 4, 3, delta);
       group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, -pointer.y * 0.35 + page * Math.PI, 3, delta);
-      // After the hero, the core drifts from side to side behind the sections.
-      const driftX = progress < 1 ? 0 : Math.sin(page * Math.PI * 3) * drift;
-      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, driftX, 2, delta);
-      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, progress * 0.6, 4, delta);
-      const scale = 1 - progress * 0.3;
-      group.current.scale.setScalar(THREE.MathUtils.damp(group.current.scale.x, scale, 4, delta));
+      // Glide to this section's side of the screen.
+      const inHero = progress < 0.85;
+      const targetX = compact ? (inHero ? 0 : stage.side * 0.9) : inHero ? 1.8 : stage.side * 3.1;
+      const targetY = compact ? (inHero ? 0.7 : 0.4) : inHero ? 0 : 0.3 + Math.sin(t * 0.5) * 0.15;
+      group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetX, 2.2, delta);
+      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, 2.2, delta);
+      const baseScale = (compact ? 0.75 : 1) * (inHero ? 1 : 0.8);
+      group.current.scale.setScalar(THREE.MathUtils.damp(group.current.scale.x, baseScale + pulse.current * 0.25, 5, delta));
+    }
+
+    // Morph: shrink out, swap geometry, spring back in with a twist.
+    if (morph.current) {
+      const needsSwap = shownShape !== stage.shape;
+      const target = needsSwap ? 0 : 1;
+      const next = THREE.MathUtils.damp(morph.current.scale.x, target, needsSwap ? 9 : 5, delta);
+      morph.current.scale.setScalar(next);
+      morph.current.rotation.z += delta * (needsSwap ? 8 : 0.15);
+      if (needsSwap && next < 0.04) setShownShape(stage.shape);
+    }
+
+    if (material.current) {
+      const k = 1 - Math.exp(-3 * delta);
+      material.current.color.lerp(targetColor.set(stage.color), k);
+      material.current.emissive.lerp(targetEmissive.set(stage.emissive), k);
+      material.current.distort = THREE.MathUtils.damp(material.current.distort, stage.distort + pulse.current * 0.5, 3, delta);
+      material.current.emissiveIntensity = 0.6 + pulse.current * 2;
+    }
+    if (glowMaterial.current) {
+      glowMaterial.current.color.lerp(targetColor.set(stage.color).offsetHSL(0, 0, 0.25), 1 - Math.exp(-3 * delta));
+      glowMaterial.current.opacity = 0.55 + pulse.current * 0.4 + Math.sin(t * 1.5) * 0.05;
     }
     if (shell.current) shell.current.rotation.y -= delta * 0.12;
     if (ringA.current) ringA.current.rotation.z += delta * 0.25;
@@ -74,26 +142,29 @@ const Core = ({ detail, drift = 2.5 }) => {
 
   return (
     <group ref={group}>
-      <sprite scale={[6.5, 6.5, 1]}>
-        <spriteMaterial map={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.55} />
+      <sprite scale={[7, 7, 1]}>
+        <spriteMaterial ref={glowMaterial} map={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.55} />
       </sprite>
 
-      <mesh>
-        <icosahedronGeometry args={[1.25, detail]} />
-        <MeshDistortMaterial
-          color="#3b4cca"
-          emissive="#1e1b4b"
-          emissiveIntensity={0.6}
-          roughness={0.15}
-          metalness={0.65}
-          distort={0.38}
-          speed={1.6}
-        />
-      </mesh>
+      <group ref={morph}>
+        <mesh>
+          <CoreGeometry shape={shownShape} detail={detail} />
+          <MeshDistortMaterial
+            ref={material}
+            color={stage.color}
+            emissive={stage.emissive}
+            emissiveIntensity={0.6}
+            roughness={0.12}
+            metalness={0.7}
+            distort={stage.distort}
+            speed={1.8}
+          />
+        </mesh>
+      </group>
 
-      <mesh ref={shell} scale={1.55}>
+      <mesh ref={shell} scale={1.6}>
         <icosahedronGeometry args={[1, 1]} />
-        <meshBasicMaterial color="#7dd3fc" wireframe transparent opacity={0.16} />
+        <meshBasicMaterial color="#7dd3fc" wireframe transparent opacity={0.14} />
       </mesh>
 
       <mesh ref={ringA} rotation={[Math.PI / 2.3, 0.2, 0]}>
@@ -104,6 +175,93 @@ const Core = ({ detail, drift = 2.5 }) => {
         <torusGeometry args={[2.7, 0.006, 8, 160]} />
         <meshBasicMaterial color="#a78bfa" transparent opacity={0.4} />
       </mesh>
+
+      <NeuralOrbit compact={compact} />
+    </group>
+  );
+};
+
+/**
+ * A "neural network" shell around the core: glowing nodes on a sphere, links between
+ * neighbours, and signals that travel along the links.
+ */
+const NeuralOrbit = ({ compact }) => {
+  const group = useRef(null);
+  const linkMaterial = useRef(null);
+  const signals = useRef([]);
+  const glow = useMemo(makeGlowTexture, []);
+  useEffect(() => () => glow.dispose(), [glow]);
+
+  const { nodePositions, linePositions, edges } = useMemo(() => {
+    const count = compact ? 22 : 40;
+    const radius = 3.1;
+    const nodes = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i += 1) {
+      const y = 1 - (i / (count - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = golden * i;
+      const jitter = 0.85 + Math.random() * 0.3;
+      nodes.push(new THREE.Vector3(Math.cos(theta) * r * radius * jitter, y * radius * jitter, Math.sin(theta) * r * radius * jitter));
+    }
+    const pairs = [];
+    for (let a = 0; a < nodes.length; a += 1) {
+      for (let b = a + 1; b < nodes.length; b += 1) {
+        if (nodes[a].distanceTo(nodes[b]) < radius * 0.62) pairs.push([a, b]);
+      }
+    }
+    const lines = new Float32Array(pairs.length * 6);
+    pairs.forEach(([a, b], index) => {
+      lines.set([nodes[a].x, nodes[a].y, nodes[a].z, nodes[b].x, nodes[b].y, nodes[b].z], index * 6);
+    });
+    const points = new Float32Array(nodes.length * 3);
+    nodes.forEach((node, index) => points.set([node.x, node.y, node.z], index * 3));
+    return { nodePositions: points, linePositions: lines, edges: pairs.map(([a, b]) => [nodes[a], nodes[b]]) };
+  }, [compact]);
+
+  const signalCount = compact ? 5 : 10;
+  const signalState = useMemo(
+    () => Array.from({ length: signalCount }, () => ({ edge: Math.floor(Math.random() * edges.length), t: Math.random(), speed: 0.4 + Math.random() * 0.6 })),
+    [edges.length, signalCount]
+  );
+
+  useFrame((state, delta) => {
+    if (group.current) {
+      group.current.rotation.y += delta * 0.06;
+      group.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.1) * 0.2;
+    }
+    if (linkMaterial.current) linkMaterial.current.opacity = 0.16 + Math.sin(state.clock.elapsedTime * 1.2) * 0.05;
+    signalState.forEach((signal, index) => {
+      signal.t += delta * signal.speed;
+      if (signal.t > 1) {
+        signal.t = 0;
+        signal.edge = Math.floor(Math.random() * edges.length);
+      }
+      const mesh = signals.current[index];
+      const edge = edges[signal.edge];
+      if (mesh && edge) mesh.position.lerpVectors(edge[0], edge[1], signal.t);
+    });
+  });
+
+  return (
+    <group ref={group}>
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" count={linePositions.length / 3} array={linePositions} itemSize={3} />
+        </bufferGeometry>
+        <lineBasicMaterial ref={linkMaterial} color="#818cf8" transparent opacity={0.18} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </lineSegments>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" count={nodePositions.length / 3} array={nodePositions} itemSize={3} />
+        </bufferGeometry>
+        <pointsMaterial map={glow} color="#bae6fd" size={0.32} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+      </points>
+      {signalState.map((_, index) => (
+        <sprite key={index} ref={(node) => (signals.current[index] = node)} scale={[0.35, 0.35, 1]}>
+          <spriteMaterial map={glow} color="#67e8f9" transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+        </sprite>
+      ))}
     </group>
   );
 };
@@ -287,7 +445,8 @@ const CameraRig = () => {
   return null;
 };
 
-const HeroScene = ({ active = true, compact = false, reducedMotion = false }) => {
+const HeroScene = ({ active = true, compact = false, reducedMotion = false, stageId = "home" }) => {
+  const stage = STAGES[stageId] || STAGES.home;
   usePointerTracking();
 
   // Offscreen: stop rendering entirely. Reduced motion: render on demand only.
@@ -306,9 +465,7 @@ const HeroScene = ({ active = true, compact = false, reducedMotion = false }) =>
       <pointLight position={[-4, -2, 3]} intensity={30} color="#8b5cf6" />
       <pointLight position={[0, 4, -3]} intensity={18} color="#22d3ee" />
       {!reducedMotion && <CameraRig />}
-      <group position={compact ? [0, 0.6, 0] : [1.6, 0, 0]} scale={compact ? 0.75 : 1}>
-        <Core detail={compact ? 12 : 24} drift={compact ? 0.6 : 3.2} />
-      </group>
+      <Core detail={compact ? 8 : 16} stage={stage} compact={compact} />
       <FloatingShapes count={compact ? 3 : SHAPES.length} />
       <Particles count={compact ? 500 : 1400} />
     </Canvas>
