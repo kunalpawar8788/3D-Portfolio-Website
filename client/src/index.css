@@ -26,8 +26,14 @@ body {
   font-family: "Space Grotesk", sans-serif;
   background: #000000;
   color: #f8f8fc;
-  cursor: none;
   overflow-x: hidden;
+}
+
+/* Hide the system cursor only where the custom cursor is shown (mouse devices). */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: none;
+  }
 }
 
 #root {
@@ -57,11 +63,6 @@ body {
   animation: none;
 }
 
-@media (max-width: 1024px) {
-  body {
-    cursor: none;
-  }
-}
 
 .ambient-grid {
   background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
@@ -317,9 +318,11 @@ a, button, .group, .interactive, a[class*="btn"], button[class*="btn"] {
   transition: transform 180ms ease, box-shadow 180ms ease, color 180ms ease;
 }
 
-a:hover, button:hover, .group:hover, .interactive:hover, a[class*="btn"]:hover, button[class*="btn"]:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(66, 255, 147, 0.06);
+@media (hover: hover) {
+  a:hover, button:hover, .group:hover, .interactive:hover, a[class*="btn"]:hover, button[class*="btn"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(66, 255, 147, 0.06);
+  }
 }
 
 /* Full-bleed helper: let a section span entire viewport width while inside centered container */

@@ -71,7 +71,7 @@ const SkillsSection = () => {
   const activeSkills = useMemo(() => skillGroups[activeTab] || [], [activeTab]);
 
   return (
-    <section id="skills" className="section-fade relative overflow-hidden px-6 py-18 md:px-12 lg:px-20">
+    <section id="skills" className="section-fade relative overflow-hidden px-4 py-18 sm:px-6 md:px-12 lg:px-20">
       <div className="relative z-10 mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -114,7 +114,7 @@ const SkillsSection = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
           >
             {activeSkills.map((skill, index) => {
               const SkillIcon = skill.icon;
@@ -131,8 +131,8 @@ const SkillsSection = () => {
                   <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-black/60 text-lg text-white/80 transition group-hover:text-[#7fff9f]">
                     <SkillIcon />
                   </div>
-                  <p className="text-center font-display text-[1.05rem] text-white">{skill.name}</p>
-                  <p className="mt-1 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white/45">
+                  <p className="text-center font-display text-[0.95rem] text-white sm:text-[1.05rem]">{skill.name}</p>
+                  <p className="mt-1 text-center text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-white/45 sm:text-xs sm:tracking-[0.2em]">
                     {skill.level}
                   </p>
                 </motion.div>
