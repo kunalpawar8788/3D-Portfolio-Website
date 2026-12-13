@@ -1,11 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { FaGithub } from "react-icons/fa";
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiArrowUpRight, FiCheck, FiStar } from "react-icons/fi";
 
 import ProjectCard from "../components/ProjectCard";
 import SectionHeading from "../components/SectionHeading";
-import { profile } from "../data/portfolio";
+import { featuredProjects, profile } from "../data/portfolio";
 import { fetchProjects } from "../utils/api";
 
 const FILTERS = [
@@ -65,9 +65,9 @@ const ProjectsSection = () => {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
-            eyebrow="04 · Projects"
+            eyebrow="05 · Projects"
             title="Selected work"
-            subtitle="Pulled live from my GitHub. AI-powered and RAG projects come first, then full stack applications."
+            subtitle="Featured AI projects first, then everything else pulled live from my GitHub."
           />
           <a
             href={profile.github}
@@ -78,6 +78,43 @@ const ProjectsSection = () => {
             <FaGithub /> github.com/{profile.githubHandle} <FiArrowUpRight />
           </a>
         </div>
+
+        <ul className="mb-16 grid gap-6 lg:grid-cols-3">
+          {featuredProjects.map((project, index) => (
+            <motion.li
+              key={project.title}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6, delay: index * 0.08 }}
+            >
+              <article className="glass glow-border flex h-full flex-col rounded-3xl p-6 md:p-7">
+                <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-violet-300">
+                  <FiStar aria-hidden="true" /> Featured
+                </p>
+                <h3 className="mt-3 font-display text-xl font-semibold text-white">{project.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-slate-400">{project.summary}</p>
+                <ul className="mt-4 space-y-2">
+                  {project.points.map((point) => (
+                    <li key={point} className="flex gap-2.5 text-sm text-slate-300">
+                      <FiCheck className="mt-1 shrink-0 text-cyan-300" aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  {project.tech.map((tech) => (
+                    <span key={tech} className="chip">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            </motion.li>
+          ))}
+        </ul>
+
+        <p className="eyebrow mb-6">More on GitHub</p>
 
         {status === "ready" && projects.length > 0 && (
           <div role="group" aria-label="Filter projects" className="mb-10 flex flex-wrap gap-2">

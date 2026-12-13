@@ -6,7 +6,10 @@ import { useIsDesktopPointer, usePrefersReducedMotion } from "../hooks/useMediaQ
  * 3D tilt + pointer-following spotlight. Falls back to a flat card on touch or reduced motion.
  */
 const TiltCard = ({ children, className = "", max = 8, glare = true, as = "div", ...rest }) => {
-  const enabled = useIsDesktopPointer() && !usePrefersReducedMotion();
+  // Call both hooks on every render: React requires the same hooks in the same order.
+  const isDesktopPointer = useIsDesktopPointer();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const enabled = isDesktopPointer && !prefersReducedMotion;
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const px = useMotionValue(50);

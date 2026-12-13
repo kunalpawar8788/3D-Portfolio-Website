@@ -62,7 +62,7 @@ const NetworkGraphic = () => (
 const ResearchSection = () => (
   <section id="research" className="section">
     <div className="mx-auto max-w-7xl">
-      <SectionHeading eyebrow="06 · Research" title="Published research" />
+      <SectionHeading eyebrow="07 · Research" title="Published research" />
 
       <motion.article
         initial={{ opacity: 0, y: 40 }}

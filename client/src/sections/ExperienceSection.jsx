@@ -36,7 +36,7 @@ const ExperienceSection = () => {
         <SectionHeading
           eyebrow="02 · Experience"
           title="Where I've been building"
-          subtitle="From shipping MERN features as an intern to designing prompts for enterprise AI workflows."
+          subtitle="From building MERN apps and REST APIs as an intern to evaluating and prompting enterprise GenAI applications."
         />
 
         <ol ref={timelineRef} className="relative ml-3 md:ml-6">

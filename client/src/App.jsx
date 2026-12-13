@@ -17,13 +17,14 @@ import HeroSection from "./sections/HeroSection";
 const AboutSection = lazy(() => import("./sections/AboutSection"));
 const ExperienceSection = lazy(() => import("./sections/ExperienceSection"));
 const SkillsSection = lazy(() => import("./sections/SkillsSection"));
+const AIWorkflowSection = lazy(() => import("./sections/AIWorkflowSection"));
 const ProjectsSection = lazy(() => import("./sections/ProjectsSection"));
 const CertificationsSection = lazy(() => import("./sections/CertificationsSection"));
 const ResearchSection = lazy(() => import("./sections/ResearchSection"));
 const ContactSection = lazy(() => import("./sections/ContactSection"));
 
-const MARQUEE_TOP = ["Generative AI", "LLMs", "Agentic AI", "Prompt Engineering", "RAG"];
-const MARQUEE_BOTTOM = ["React", "Node.js", "Python", "MongoDB", "Three.js"];
+const MARQUEE_TOP = ["Generative AI", "LLMs", "RAG", "Semantic Search", "Agentic AI", "LLM Evaluation", "Explainable AI"];
+const MARQUEE_BOTTOM = ["Python", "FastAPI", "LangChain", "FAISS", "PyTorch", "Docker", "AWS", "React"];
 
 const SectionFallback = () => <div className="min-h-[60vh]" aria-hidden="true" />;
 
@@ -56,6 +57,9 @@ const App = () => {
           </SectionReveal>
           <SectionReveal>
             <SkillsSection />
+          </SectionReveal>
+          <SectionReveal>
+            <AIWorkflowSection />
           </SectionReveal>
           <SectionReveal>
             <ProjectsSection />

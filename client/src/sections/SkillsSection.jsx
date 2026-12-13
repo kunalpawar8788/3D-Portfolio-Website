@@ -1,7 +1,7 @@
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { useState } from "react";
 import { FaBrain, FaRobot } from "react-icons/fa";
-import { FiCloud, FiCode, FiDatabase, FiLayout, FiServer, FiTool } from "react-icons/fi";
+import { FiCloud, FiCode, FiDatabase, FiLayout, FiSearch, FiServer, FiShield, FiTool } from "react-icons/fi";
 import { HiSparkles } from "react-icons/hi2";
 
 import SectionHeading from "../components/SectionHeading";
@@ -17,10 +17,12 @@ const ICONS = {
   database: FiDatabase,
   cloud: FiCloud,
   tools: FiTool,
+  search: FiSearch,
+  shield: FiShield,
 };
 
 // Highlight the AI categories in the bento layout.
-const WIDE = new Set(["genai", "agentic"]);
+const WIDE = new Set(["genai", "rag"]);
 
 const SkillCard = ({ category, index, active, onActivate }) => {
   const Icon = ICONS[category.icon] || FiCode;
@@ -83,8 +85,8 @@ const SkillsSection = () => {
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="03 · Skills"
-          title="A toolkit from model to interface"
-          subtitle="Nine areas I work across, from Generative AI and LLMs to the full stack that puts them in front of people."
+          title="A toolkit from model to production"
+          subtitle="Nine areas I work across, from LLMs, RAG and evaluation to the Python, APIs and cloud that put them in front of people."
         />
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

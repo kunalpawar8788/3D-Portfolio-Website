@@ -154,7 +154,7 @@ const ContactSection = () => {
       />
       <div className="relative mx-auto max-w-7xl">
         <SectionHeading
-          eyebrow="07 · Contact"
+          eyebrow="08 · Contact"
           title="Let's build something intelligent"
           subtitle="Have a role, a project or an idea involving AI or full stack work? Send a message and I'll get back to you."
         />

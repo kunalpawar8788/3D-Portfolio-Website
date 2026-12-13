@@ -26,7 +26,7 @@ const useIstClock = () => {
   return time;
 };
 
-const FOCUS = ["Generative AI", "LLM applications", "Agentic workflows", "Prompt engineering", "Full stack products"];
+const FOCUS = ["RAG systems", "Semantic search", "LLM evaluation", "Agentic workflows", "GenAI apps in Python"];
 
 const fadeUp = (delay) => ({
   initial: { opacity: 0, y: 24 },
@@ -72,7 +72,7 @@ const HeroSection = ({ ready = true }) => {
                   <span className="absolute inline-flex h-full w-full animate-pulseRing rounded-full bg-emerald-400" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
-                <span>Open to opportunities</span>
+                <span>{profile.availability || "Open to opportunities"}</span>
                 <span className="text-white/20">|</span>
                 <span className="font-mono">Pune, IN {time && `· ${time} IST`}</span>
               </motion.div>
