@@ -1,44 +1,80 @@
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
 
-const CustomCursor = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+import { useIsDesktopPointer, usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
-  const springConfig = { damping: 14, stiffness: 900, mass: 0.12 };
-  const cursorX = useSpring(mouseX, springConfig);
-  const cursorY = useSpring(mouseY, springConfig);
+const INTERACTIVE = "a, button, input, textarea, select, label, [data-cursor]";
+
+const CursorInner = () => {
+  const x = useMotionValue(-100);
+  const y = useMotionValue(-100);
+  const ringX = useSpring(x, { stiffness: 350, damping: 30, mass: 0.4 });
+  const ringY = useSpring(y, { stiffness: 350, damping: 30, mass: 0.4 });
+  const [hovering, setHovering] = useState(false);
+  const [label, setLabel] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [pressed, setPressed] = useState(false);
 
   useEffect(() => {
-    setIsVisible(true);
+    document.documentElement.classList.add("has-custom-cursor");
 
-    const handleMove = (event) => {
-      mouseX.set(event.clientX);
-      mouseY.set(event.clientY);
+    const onMove = (event) => {
+      x.set(event.clientX);
+      y.set(event.clientY);
+      setVisible(true);
+      const target = event.target instanceof Element ? event.target.closest(INTERACTIVE) : null;
+      setHovering(Boolean(target));
+      setLabel(target?.getAttribute("data-cursor-label") || "");
     };
+    const onLeave = () => setVisible(false);
+    const onDown = () => setPressed(true);
+    const onUp = () => setPressed(false);
 
-    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", onLeave);
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
 
     return () => {
-      window.removeEventListener("pointermove", handleMove);
+      document.documentElement.classList.remove("has-custom-cursor");
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
     };
-  }, [mouseX, mouseY]);
+  }, [x, y]);
 
-  if (!isVisible) return null;
+  const ringSize = label ? 72 : hovering ? 48 : 32;
 
   return (
-    <>
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[120]" style={{ opacity: visible ? 1 : 0 }}>
       <motion.div
-        className="pointer-events-none fixed z-[80] h-2.5 w-2.5 rounded-full bg-[#54ff9d]"
-        style={{ x: cursorX, y: cursorY, translateX: "-50%", translateY: "-50%", filter: "none", mixBlendMode: "normal" }}
+        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-white"
+        style={{ x, y, translateX: "-50%", translateY: "-50%" }}
       />
       <motion.div
-        className="pointer-events-none fixed z-[79] h-8 w-8 rounded-full border border-[#54ff9d]/30"
-        style={{ x: cursorX, y: cursorY, translateX: "-50%", translateY: "-50%", filter: "none", mixBlendMode: "normal" }}
-      />
-    </>
+        className="fixed left-0 top-0 flex items-center justify-center rounded-full border border-sky-300/60 text-[10px] font-semibold uppercase tracking-[0.18em] text-white mix-blend-difference"
+        style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%" }}
+        animate={{
+          width: ringSize,
+          height: ringSize,
+          scale: pressed ? 0.85 : 1,
+          backgroundColor: hovering ? "rgba(96,165,250,0.18)" : "rgba(96,165,250,0)",
+        }}
+        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      >
+        {label}
+      </motion.div>
+    </div>
   );
+};
+
+// Desktop-only (fine pointer) and disabled for reduced motion.
+const CustomCursor = () => {
+  const isDesktop = useIsDesktopPointer();
+  const reduced = usePrefersReducedMotion();
+  if (!isDesktop || reduced) return null;
+  return <CursorInner />;
 };
 
 export default CustomCursor;

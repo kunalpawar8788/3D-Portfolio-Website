@@ -1,113 +1,60 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState, Suspense, lazy } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AnimatePresence } from "framer-motion";
+import { Suspense, lazy, useCallback, useState } from "react";
 
+import BackToTop from "./components/BackToTop";
 import CustomCursor from "./components/CustomCursor";
-import FloatingDock from "./components/FloatingDock";
-import ScrollProgress from "./components/ScrollProgress";
-import HeroSection from "./sections/HeroSection";
+import Footer from "./components/Footer";
 import Loader from "./components/Loader";
+import Navbar from "./components/Navbar";
+import SceneBackground from "./components/SceneBackground";
+import ScrollProgress from "./components/ScrollProgress";
+import SmoothScroll from "./components/SmoothScroll";
+import HeroSection from "./sections/HeroSection";
 
-// Lazy load heavy sections
+// Below-the-fold sections are split into their own chunks.
 const AboutSection = lazy(() => import("./sections/AboutSection"));
-const ContactSection = lazy(() => import("./sections/ContactSection"));
 const ExperienceSection = lazy(() => import("./sections/ExperienceSection"));
-const ProjectsSection = lazy(() => import("./sections/ProjectsSection"));
-const QuickNavSection = lazy(() => import("./sections/QuickNavSection"));
-const ResumeSection = lazy(() => import("./sections/ResumeSection"));
-const ShowreelSection = lazy(() => import("./sections/ShowreelSection"));
 const SkillsSection = lazy(() => import("./sections/SkillsSection"));
+const ProjectsSection = lazy(() => import("./sections/ProjectsSection"));
+const CertificationsSection = lazy(() => import("./sections/CertificationsSection"));
+const ResearchSection = lazy(() => import("./sections/ResearchSection"));
+const ContactSection = lazy(() => import("./sections/ContactSection"));
 
-const LoadingFallback = () => (
-  <div className="min-h-screen bg-black flex items-center justify-center">
-    <div className="w-8 h-8 border-2 border-[#6bff92] border-t-transparent rounded-full animate-spin"></div>
-  </div>
-);
-
-gsap.registerPlugin(ScrollTrigger);
+const SectionFallback = () => <div className="min-h-[60vh]" aria-hidden="true" />;
 
 const App = () => {
   const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState("dark");
-
-  useEffect(() => {
-    console.log("Starting loader timeout - 9 seconds");
-    const timer = setTimeout(() => {
-      console.log("Loader timeout finished - setting loading to false");
-      setLoading(false);
-    }, 9000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const sections = gsap.utils.toArray(".section-fade");
-    sections.forEach((section) => {
-      gsap.fromTo(
-        section,
-        { opacity: 0, y: 80 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: "power3.out",
-          clearProps: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 85%",
-            once: true,
-          },
-        }
-      );
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.toggle("theme-light", theme === "light");
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
+  const finishLoading = useCallback(() => setLoading(false), []);
 
   return (
-    <div className={`relative min-h-screen overflow-x-hidden bg-black text-white ${theme === "light" ? "light-mode" : ""}`}>
+    <SmoothScroll>
+      <AnimatePresence>{loading && <Loader key="loader" onDone={finishLoading} />}</AnimatePresence>
+
+      <div aria-hidden="true" className="page-backdrop pointer-events-none fixed inset-0 -z-10" />
+      <div aria-hidden="true" className="page-grid pointer-events-none fixed inset-0 -z-10" />
+      <div aria-hidden="true" className="page-noise pointer-events-none fixed inset-0 -z-10" />
+      <SceneBackground />
+
       <CustomCursor />
       <ScrollProgress />
-      <AnimatePresence mode="wait">
-        {loading ? (
-          <Loader key="loader" />
-        ) : (
-          <motion.main
-            key="site"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="relative site-layout"
-          >
-                  <div className="site-global-bg pointer-events-none fixed inset-0 z-0" />
-                  <div className="site-global-grid pointer-events-none fixed inset-0 z-0" />
-            <HeroSection />
-            <Suspense fallback={<LoadingFallback />}>
-              <QuickNavSection />
-              <AboutSection className="section-fade" />
-              <ExperienceSection className="section-fade" />
-              <ShowreelSection className="section-fade" />
-              <SkillsSection className="section-fade" />
-              <ResumeSection className="section-fade" />
-              <ProjectsSection className="section-fade" />
-              <ContactSection className="section-fade" />
-            </Suspense>
-            <FloatingDock theme={theme} onToggleTheme={toggleTheme} />
-          </motion.main>
-        )}
-      </AnimatePresence>
-    </div>
+      <Navbar />
+
+      <main id="main" className="relative overflow-x-clip">
+        <HeroSection ready={!loading} />
+        <Suspense fallback={<SectionFallback />}>
+          <AboutSection />
+          <ExperienceSection />
+          <SkillsSection />
+          <ProjectsSection />
+          <CertificationsSection />
+          <ResearchSection />
+          <ContactSection />
+        </Suspense>
+      </main>
+
+      <Footer />
+      <BackToTop />
+    </SmoothScroll>
   );
 };
 

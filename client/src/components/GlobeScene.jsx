@@ -214,38 +214,30 @@ const GlobeCore = () => {
   );
 };
 
-const GlobeScene = ({ className = "h-[360px]" }) => {
+const GlobeScene = ({ className = "h-[360px]", active = true }) => {
   const [isCompact, setIsCompact] = useState(false);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 640px)");
-
-    const updateMode = () => {
-      setIsCompact(mediaQuery.matches);
-    };
-
+    const updateMode = () => setIsCompact(mediaQuery.matches);
     updateMode();
     mediaQuery.addEventListener("change", updateMode);
-
-    return () => {
-      mediaQuery.removeEventListener("change", updateMode);
-    };
+    return () => mediaQuery.removeEventListener("change", updateMode);
   }, []);
 
   return (
-    <div className={`relative w-full overflow-hidden ${className}`}>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.025),transparent_64%)]" />
-      {!isCompact && (
-        <div className="pointer-events-none absolute left-4 top-4 z-10 rounded-full border border-cyan-300/30 bg-black/35 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-cyan-100 backdrop-blur-md">
-          Signals from India
-        </div>
-      )}
-      <Canvas shadows camera={{ position: [0, 0.1, isCompact ? 4.6 : 4], fov: isCompact ? 52 : 42 }} dpr={isCompact ? [1, 1.35] : [1, 2]}>
+    <div className={`relative w-full ${className}`} aria-hidden="true">
+      <Canvas
+        frameloop={active ? "always" : "never"}
+        camera={{ position: [0, 0.1, isCompact ? 4.6 : 4], fov: isCompact ? 52 : 42 }}
+        dpr={isCompact ? [1, 1.25] : [1, 1.6]}
+        gl={{ alpha: true, powerPreference: "high-performance" }}
+      >
         <ambientLight intensity={isCompact ? 0.36 : 0.44} />
-        <directionalLight position={[6, 3, 5]} intensity={isCompact ? 1.6 : 2.1} color="#ffffff" castShadow />
+        <directionalLight position={[6, 3, 5]} intensity={isCompact ? 1.6 : 2.1} color="#ffffff" />
         <directionalLight position={[-5, 2, -4]} intensity={isCompact ? 0.65 : 0.85} color="#8cc9ff" />
         <pointLight position={[-3, -1, 2]} intensity={isCompact ? 0.3 : 0.42} color="#6ea8ff" />
-        <Stars radius={90} depth={48} count={isCompact ? 180 : 620} factor={isCompact ? 2 : 2.8} fade speed={0.6} />
+        <Stars radius={90} depth={48} count={isCompact ? 180 : 500} factor={isCompact ? 2 : 2.8} fade speed={0.6} />
         <GlobeCore />
         <OrbitControls
           enablePan={false}
@@ -259,22 +251,6 @@ const GlobeScene = ({ className = "h-[360px]" }) => {
           maxPolarAngle={Math.PI * 0.65}
         />
       </Canvas>
-      {!isCompact && (
-        <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex flex-wrap gap-2">
-          {[
-            { label: "India", tone: "border-cyan-300/40 bg-cyan-300/10 text-cyan-100" },
-            { label: "Signal Hub", tone: "border-emerald-300/40 bg-emerald-300/10 text-emerald-100" },
-            { label: "USA", tone: "border-orange-300/40 bg-orange-300/10 text-orange-100" },
-            { label: "UK", tone: "border-violet-300/40 bg-violet-300/10 text-violet-100" },
-            { label: "Japan", tone: "border-sky-300/40 bg-sky-300/10 text-sky-100" },
-          ].map((item) => (
-            <span key={item.label} className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] ${item.tone}`}>
-              {item.label}
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#030507]/40 to-transparent" />
     </div>
   );
 };

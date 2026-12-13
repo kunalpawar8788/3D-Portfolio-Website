@@ -1,102 +1,123 @@
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { FiBookOpen, FiCode, FiCpu, FiGitBranch, FiLayers, FiZap } from "react-icons/fi";
 
+import CountUp from "../components/CountUp";
 import SectionHeading from "../components/SectionHeading";
+import TiltCard from "../components/TiltCard";
+import { about, certifications, experiences } from "../data/portfolio";
+import { fetchProjects } from "../utils/api";
 
-const timeline = [
-  {
-    year: "Profile",
-    title: "A Passionate Software Developer",
-    detail: "Focused on building practical, performant apps across frontend, backend, and full-stack systems.",
-  },
-  {
-    year: "About Me",
-    title: "Design + Engineering",
-    detail: "I like turning complex requirements into elegant interfaces and stable backend services.",
-  },
-  {
-    year: "Tech Stack",
-    title: "MERN + Motion + 3D",
-    detail: "React, Node.js, MongoDB, Framer Motion, GSAP, and Three.js are central to my current work.",
-  },
-  {
-    year: "Now",
-    title: "Building Portfolio-Grade Products",
-    detail: "This site is shaped around my own GitHub projects and a cinematic presentation style.",
-  },
-];
-
-const researchPaper = {
-  title: 'Explainable AI-Based Resume Screening System to Reduce Hiring Bias in Fresher Recruitment',
-  venue: 'International Journal of Innovative Science and Research Technology (IJISRT)',
-  detail:
-    'This research focuses on using Explainable Artificial Intelligence (XAI) to build a transparent resume screening system that helps reduce bias in fresher recruitment and supports fair hiring decisions.',
-  link: 'https://www.ijisrt.com/explainable-aibased-resume-screening-system-to-reduce-hiring-bias-in-fresher-recruitment',
-};
+const INTEREST_ICONS = [FiZap, FiCpu, FiGitBranch, FiCode, FiLayers];
 
 const AboutSection = () => {
-  return (
-    <section id="about" className="section-fade relative px-6 py-20 md:px-12 lg:px-20">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          title="About Me"
-          subtitle="A quick look at who I am, what I build, and the published research paper I’m proud to share."
-        />
+  const [repoCount, setRepoCount] = useState(null);
 
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative ml-3 border-l border-cyan-300/30 pl-8 md:ml-8">
-            {timeline.map((item, idx) => (
-              <motion.article
-                key={item.year}
-                className="timeline-item glass-panel relative mb-7 rounded-2xl p-5"
-                initial={{ opacity: 0, x: -18 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: 0.6, delay: idx * 0.1 }}
+  useEffect(() => {
+    let cancelled = false;
+    fetchProjects()
+      .then((projects) => !cancelled && setRepoCount(projects.length))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const stats = [
+    { label: "Public GitHub projects", value: repoCount },
+    { label: "Certifications", value: certifications.length },
+    { label: "Published research paper", value: 1 },
+    { label: "Professional roles", value: experiences.length },
+  ];
+
+  return (
+    <section id="about" className="section">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading eyebrow="01 · About" title="Engineering intelligence into real products" />
+
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <div>
+            {about.paragraphs.map((paragraph, index) => (
+              <motion.p
+                key={paragraph.slice(0, 24)}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 0.7, delay: index * 0.1 }}
+                className="mb-6 text-lg leading-relaxed text-slate-300 md:text-xl"
               >
-                <span className="absolute -left-[2.42rem] top-8 h-4 w-4 rounded-full border border-cyan-100/40 bg-cyan-300/70 shadow-glow" />
-                <p className="text-sm uppercase tracking-[0.28em] text-cyan-200">{item.year}</p>
-                <h3 className="mt-2 font-display text-xl text-white">{item.title}</h3>
-                <p className="mt-2 text-sm text-white/70">{item.detail}</p>
-              </motion.article>
+                {paragraph}
+              </motion.p>
             ))}
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="glass glow-border mt-8 flex items-start gap-4 rounded-2xl p-5"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet/15 text-violet-300">
+                <FiBookOpen />
+              </span>
+              <div>
+                <p className="eyebrow !text-[0.65rem]">Education</p>
+                <p className="mt-1 font-display text-lg text-white">{about.education.degree}</p>
+                <p className="text-sm text-slate-400">
+                  {about.education.school} · {about.education.period}
+                </p>
+              </div>
+            </motion.div>
+
+            <div className="mt-8 grid grid-cols-2 gap-4">
+              {stats.map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{ duration: 0.6, delay: index * 0.08 }}
+                  className="glass rounded-2xl p-5"
+                >
+                  <p className="font-display text-4xl font-semibold text-white md:text-5xl">
+                    <span className="text-gradient">
+                      <CountUp value={stat.value} />
+                    </span>
+                  </p>
+                  <p className="mt-2 text-sm text-slate-400">{stat.label}</p>
+                </motion.div>
+              ))}
+            </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.7 }}
-            className="relative space-y-6"
-          >
-            <div className="rounded-[2rem] border border-[#4dff81]/20 bg-black/30 p-6 shadow-[inset_0_0_50px_rgba(77,255,129,0.08)]">
-              <p className="text-sm uppercase tracking-[0.28em] text-[#7dffa8]">Research Paper</p>
-              <motion.article
-                className="glass-panel mt-5 rounded-2xl p-5"
-                initial={{ opacity: 0, x: 16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: 0.45 }}
-              >
-                <p className="text-xs uppercase tracking-[0.22em] text-cyan-200">Published in {researchPaper.venue}</p>
-                <h3 className="mt-2 font-display text-lg text-white">{researchPaper.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/70">{researchPaper.detail}</p>
-                <p className="mt-4 text-sm text-white/75">
-                  I’m grateful for the opportunity to contribute to research in Artificial Intelligence and ethical hiring technologies.
-                </p>
-                <a
-                  href={researchPaper.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-5 inline-flex items-center rounded-full border border-[#4dff81]/35 px-4 py-2 text-sm font-semibold text-[#8dffae] transition hover:border-[#4dff81]/70 hover:text-white"
-                >
-                  Read the published paper
-                </a>
-                <p className="mt-4 text-xs leading-5 text-white/55">
-                  Anyone interested in the research paper can click the link above and read it.
-                </p>
-              </motion.article>
+          <div>
+            <p className="eyebrow mb-5">What I&apos;m focused on</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {about.interests.map((interest, index) => {
+                const Icon = INTEREST_ICONS[index % INTEREST_ICONS.length];
+                return (
+                  <motion.div
+                    key={interest.title}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.4 }}
+                    transition={{ duration: 0.7, delay: index * 0.08 }}
+                    className={index === about.interests.length - 1 ? "sm:col-span-2" : ""}
+                  >
+                    <TiltCard className="glass glow-border h-full rounded-2xl p-6">
+                      <div className="relative z-10" style={{ transform: "translateZ(30px)" }}>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-electric/25 to-violet/25 text-sky-200 transition-transform duration-500 group-hover:scale-110">
+                          <Icon />
+                        </span>
+                        <h3 className="mt-5 font-display text-lg font-semibold text-white">{interest.title}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-400">{interest.detail}</p>
+                      </div>
+                    </TiltCard>
+                  </motion.div>
+                );
+              })}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

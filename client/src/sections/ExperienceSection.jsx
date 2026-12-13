@@ -1,138 +1,112 @@
 import { motion } from "framer-motion";
-import { FiBriefcase } from "react-icons/fi";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLayoutEffect, useRef } from "react";
+import { FiBriefcase, FiCheck } from "react-icons/fi";
 
 import SectionHeading from "../components/SectionHeading";
+import { experiences } from "../data/portfolio";
 
-const experiences = [
-  {
-    year: "2024",
-    role: "Software Developer Intern",
-    company: "Humming Byte Technologies Pvt. Ltd.",
-    duration: "15 February 2024 - 15 August 2024",
-    summary:
-      'Worked as a MERN stack intern on software development tasks, learning through real-world assignments and contributing in a professional environment.',
-    highlight: "Certificate of Internship | 15 August 2024",
-    accent: "from-[#33ff88] to-[#15c46f]",
-    side: "right",
-  },
-  {
-    year: "2026 - Present",
-    role: "Prompt Engineer",
-    company: "Zensar Technologies",
-    duration: "April 2026 - Present",
-    summary:
-      "Started a new role at Zensar Technologies as a Prompt Engineer, currently contributing to prompt design and practical AI solution workflows.",
-    mentor: "Current Role",
-    highlight: "Started in April and currently working",
-    accent: "from-[#17d96b] to-[#1ec7a4]",
-    side: "left",
-  },
-];
+gsap.registerPlugin(ScrollTrigger);
 
 const ExperienceSection = () => {
+  const timelineRef = useRef(null);
+  const lineRef = useRef(null);
+
+  // The timeline's glowing line draws itself as you scroll through the section.
+  useLayoutEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        lineRef.current,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: { trigger: timelineRef.current, start: "top 70%", end: "bottom 60%", scrub: 0.6 },
+        }
+      );
+    }, timelineRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section
-      id="experience"
-      className="section-fade relative overflow-hidden px-6 py-20 md:px-12 lg:px-20"
-    >
-      {/* Background Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(51,255,136,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(51,255,136,0.03)_1px,transparent_1px)] bg-[size:40px_40px] opacity-40" />
-      
-      {/* Radial Gradients */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(51,255,136,0.08),transparent_25%),radial-gradient(circle_at_80%_20%,rgba(51,255,136,0.06),transparent_20%),radial-gradient(circle_at_50%_50%,rgba(51,255,136,0.03),transparent_60%)]" />
-
-      {/* Floating Particles */}
-      <div className="pointer-events-none absolute inset-0">
-        <motion.span className="absolute left-[8%] top-[16%] h-2 w-2 rounded-full bg-[#33ff88]/30" animate={{ y: [0, -20, 0], opacity: [0.3, 0.6, 0.3] }} transition={{ duration: 6, repeat: Infinity }} />
-        <motion.span className="absolute left-[14%] top-[30%] h-1.5 w-1.5 rounded-full bg-[#33ff88]/25" animate={{ y: [0, 15, 0], opacity: [0.25, 0.5, 0.25] }} transition={{ duration: 5, repeat: Infinity, delay: 0.5 }} />
-        <motion.span className="absolute left-[45%] top-[22%] h-2.5 w-2.5 rounded-full bg-[#33ff88]/20" animate={{ y: [0, -25, 0], opacity: [0.2, 0.5, 0.2] }} transition={{ duration: 7, repeat: Infinity, delay: 1 }} />
-        <motion.span className="absolute right-[10%] top-[18%] h-2 w-2 rounded-full bg-[#33ff88]/25" animate={{ y: [0, 18, 0], opacity: [0.25, 0.55, 0.25] }} transition={{ duration: 6.5, repeat: Infinity, delay: 0.3 }} />
-        <motion.span className="absolute right-[20%] top-[44%] h-1.5 w-1.5 rounded-full bg-[#33ff88]/20" animate={{ y: [0, -15, 0], opacity: [0.2, 0.45, 0.2] }} transition={{ duration: 5.5, repeat: Infinity, delay: 1.5 }} />
-        <motion.span className="absolute left-[12%] top-[70%] h-1.5 w-1.5 rounded-full bg-[#33ff88]/20" animate={{ y: [0, 20, 0], opacity: [0.2, 0.5, 0.2] }} transition={{ duration: 6.8, repeat: Infinity, delay: 2 }} />
-        <motion.span className="absolute right-[14%] bottom-[18%] h-2 w-2 rounded-full bg-[#33ff88]/25" animate={{ y: [0, -18, 0], opacity: [0.25, 0.55, 0.25] }} transition={{ duration: 7.2, repeat: Infinity, delay: 0.7 }} />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-5xl">
+    <section id="experience" className="section">
+      <div className="mx-auto max-w-5xl">
         <SectionHeading
-          title="Experience"
-          subtitle="A journey through professional growth and technical expertise"
+          eyebrow="02 · Experience"
+          title="Where I've been building"
+          subtitle="From shipping MERN features as an intern to designing prompts for enterprise AI workflows."
         />
 
-        <div className="relative mt-16">
-          {/* Center Timeline Line */}
-          <div className="absolute left-1/2 top-0 hidden h-full w-0.5 -translate-x-1/2 lg:block">
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#33ff88]/60 to-transparent" />
-            <div className="absolute inset-0 shadow-[0_0_20px_rgba(51,255,136,0.4)]" />
-          </div>
+        <ol ref={timelineRef} className="relative ml-3 md:ml-6">
+          <span aria-hidden="true" className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px bg-white/10" />
+          <span
+            ref={lineRef}
+            aria-hidden="true"
+            className="absolute left-0 top-2 h-[calc(100%-1rem)] w-px origin-top bg-gradient-to-b from-sky-400 via-violet-400 to-cyan-300 shadow-[0_0_12px_rgba(96,165,250,0.8)]"
+          />
 
-          <div className="space-y-24 lg:space-y-32">
-            {experiences.map((experience, index) => {
-              const isLeft = experience.side === "left";
+          {experiences.map((experience, index) => (
+            <motion.li
+              key={`${experience.company}-${experience.role}`}
+              initial={{ opacity: 0, x: 40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.8, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="relative mb-12 pl-10 last:mb-0 md:pl-16"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -left-[9px] top-6 flex h-[18px] w-[18px] items-center justify-center rounded-full border border-sky-300/60 bg-ink-900"
+              >
+                <span className={`h-2 w-2 rounded-full ${experience.current ? "bg-emerald-400" : "bg-sky-400"}`} />
+                {experience.current && <span className="absolute h-full w-full animate-pulseRing rounded-full border border-emerald-400" />}
+              </span>
 
-              return (
-                <div className="relative" key={`wrap-${index}`}>
-                  {/* Timeline Dot */}
-                  <motion.div 
-                    className="absolute left-1/2 top-6 hidden h-5 w-5 -translate-x-1/2 rounded-full bg-[#33ff88] lg:block"
-                    style={{ boxShadow: "0_0_20px_rgba(51,255,136,0.8), 0_0_40px_rgba(51,255,136,0.4)" }}
-                    animate={{ scale: [1, 1.2, 1], opacity: [0.8, 1, 0.8] }}
-                    transition={{ duration: 2.5, repeat: Infinity }}
-                  />
-
-                  {/* Card */}
-                  <motion.article
-                    key={`${experience.role}-${index}`}
-                    initial={{ opacity: 0, y: 40, x: isLeft ? -30 : 30 }}
-                    whileInView={{ opacity: 1, y: 0, x: 0 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.8, delay: index * 0.15, ease: "easeOut" }}
-                    className={`relative mx-auto w-full max-w-md ${isLeft ? "lg:mr-auto lg:ml-0 lg:pr-20" : "lg:ml-auto lg:mr-0 lg:pl-20"}`}
-                  >
-                    <motion.div 
-                      whileHover={{ scale: 1.02, y: -4 }}
-                      transition={{ duration: 0.3 }}
-                      className="rounded-2xl border border-[#33ff88]/20 bg-black/40 p-6 backdrop-blur-xl transition-all duration-300 hover:border-[#33ff88]/60 hover:bg-black/60 hover:shadow-[0_0_30px_rgba(51,255,136,0.3),inset_0_0_20px_rgba(51,255,136,0.05)]"
+              <article className="glass glow-border rounded-3xl p-6 transition-transform duration-500 hover:-translate-y-1 md:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-electric to-violet text-white shadow-glow">
+                      <FiBriefcase />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-xl font-semibold text-white md:text-2xl">{experience.role}</h3>
+                      <p className="mt-1 text-sky-300">{experience.company}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-start gap-2 md:items-end">
+                    <span className="font-mono text-xs text-slate-400">{experience.period}</span>
+                    <span
+                      className={`chip ${experience.current ? "!border-emerald-400/40 !bg-emerald-400/10 !text-emerald-300" : ""}`}
                     >
-                      {/* Card Header */}
-                      <div className="flex items-start gap-4">
-                        <motion.div 
-                          whileHover={{ rotate: [0, -10, 10, 0] }}
-                          transition={{ duration: 0.5 }}
-                          className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${experience.accent} text-black shadow-[0_0_20px_rgba(51,255,136,0.4)]`}
-                        >
-                          <FiBriefcase className="h-5 w-5" />
-                        </motion.div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold tracking-widest text-[#33ff88]">{experience.year}</p>
-                          <h3 className="mt-1.5 text-lg font-bold text-white">{experience.role}</h3>
-                          <p className="mt-1 text-sm font-medium text-[#44ff9d]">{experience.company}</p>
-                        </div>
-                      </div>
-
-                      {/* Card Body */}
-                      <p className="mt-4 text-sm leading-relaxed text-white/70">{experience.summary}</p>
-
-                      {/* Card Footer */}
-                      <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-white/60">
-                        <p>
-                          <span className="text-white/40">Duration:</span>
-                          <span className="ml-2 text-white/70">{experience.duration}</span>
-                        </p>
-                        {experience.mentor && (
-                          <p>
-                            <span className="text-white/40">Mentor / Location:</span>
-                            <span className="ml-2 text-white/70">{experience.mentor}</span>
-                          </p>
-                        )}
-                        <p className="text-[#33ff88]/70 font-medium">{experience.highlight}</p>
-                      </div>
-                    </motion.div>
-                  </motion.article>
+                      {experience.current ? "Current" : experience.type}
+                    </span>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+
+                <p className="mt-5 leading-relaxed text-slate-300">{experience.summary}</p>
+
+                <ul className="mt-5 space-y-2.5">
+                  {experience.points.map((point) => (
+                    <li key={point} className="flex gap-3 text-sm leading-relaxed text-slate-400">
+                      <FiCheck className="mt-1 shrink-0 text-cyan-300" aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-white/5 pt-5">
+                  {experience.tech.map((tech) => (
+                    <span key={tech} className="chip">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </section>
   );
