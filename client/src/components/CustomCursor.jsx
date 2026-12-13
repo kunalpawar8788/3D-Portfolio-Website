@@ -11,8 +11,6 @@ const CustomCursor = () => {
   const cursorY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
-    // Touch screens have no pointer to follow: keep the normal behaviour there.
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
     setIsVisible(true);
 
     const handleMove = (event) => {

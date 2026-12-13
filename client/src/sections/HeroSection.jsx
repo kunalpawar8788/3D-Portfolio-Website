@@ -141,10 +141,10 @@ const HeroSection = () => {
         }}
       />
 
-      <header className="absolute left-4 right-4 top-4 z-20 mx-auto flex max-w-7xl items-center justify-between gap-3 md:relative md:left-0 md:right-0 md:top-0 md:w-full md:gap-4">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3 md:gap-4">
-          <p className="font-display text-[1.35rem] font-bold text-[#6bff92] sm:text-[1.6rem] md:text-[2rem]">&lt;Kunal /&gt;</p>
-          <p className="hidden text-xs text-white/65 min-[380px]:block lg:hidden">{istTime || "--:--:-- IST"}</p>
+      <header className="z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 absolute top-4 left-4 right-4 md:relative md:top-0 md:left-0 md:right-0">
+        <div className="flex items-center gap-3 md:gap-4">
+          <p className="font-display text-[1.6rem] font-bold text-[#6bff92] md:text-[2rem]">&lt;Kunal /&gt;</p>
+          <p className="text-xs text-white/65 lg:hidden">{istTime || "--:--:-- IST"}</p>
           <div className="hidden items-center gap-3 rounded-full border border-white/15 bg-black/40 px-4 py-2 text-sm text-white/75 lg:flex">
             <span className="h-2 w-2 rounded-full bg-[#42ff93] shadow-[0_0_10px_rgba(66,255,147,0.95)]" />
             <span>Online</span>
@@ -182,7 +182,7 @@ const HeroSection = () => {
             Hire Me
           </a>
         </nav>
-        <a href="#contact" className="shrink-0 whitespace-nowrap rounded-full bg-gradient-to-r from-[#71ff7e] to-[#d8df49] px-3 py-2 text-xs font-semibold text-black shadow-[0_0_20px_rgba(132,255,131,0.3)] sm:mr-0 sm:px-5 sm:text-sm lg:hidden">
+        <a href="#contact" className="mr-5 shrink-0 whitespace-nowrap rounded-full bg-gradient-to-r from-[#71ff7e] to-[#d8df49] px-3 py-2 text-xs font-semibold text-black shadow-[0_0_20px_rgba(132,255,131,0.3)] sm:mr-0 sm:px-5 sm:text-sm lg:hidden">
           Hire Me
         </a>
       </header>
@@ -211,7 +211,7 @@ const HeroSection = () => {
       </div>
 
       <main className="z-20 mx-auto flex w-full max-w-5xl flex-col items-center px-4 text-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:relative md:left-0 md:top-0 md:translate-x-0 md:translate-y-0 md:mt-20 md:justify-start md:px-2">
-        <div className="pointer-events-none absolute left-1/2 top-[18%] h-[70vh] w-[140%] max-w-[1400px] -translate-x-1/2 bg-[radial-gradient(circle,rgba(104,255,159,0.12)_0%,rgba(104,255,159,0.06)_24%,transparent_58%)] blur-3xl" />
+        <div className="pointer-events-none absolute left-1/2 top-[18%] h-[70vh] w-[140vw] -translate-x-1/2 bg-[radial-gradient(circle,rgba(104,255,159,0.12)_0%,rgba(104,255,159,0.06)_24%,transparent_58%)] blur-3xl" />
         <div className="rounded-full border border-[#54ff9d]/45 bg-black/45 px-5 py-1.5 text-[clamp(0.95rem,1.9vw,1.35rem)] font-medium text-[#54ff9d] md:px-6 md:py-1.5">
           Full-Stack Developer
         </div>
@@ -220,7 +220,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          className="mt-5 text-[clamp(1.9rem,8vw,4.8rem)] font-extrabold leading-[0.98] text-white"
+          className="mt-5 text-[clamp(2rem,6.2vw,4.8rem)] font-extrabold leading-[0.98] text-white"
         >
           Hi, I&apos;m{" "}
           <span className="bg-gradient-to-r from-[#4bff78] via-[#8cff66] to-[#d4d93c] bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(125,255,97,0.42)]">
@@ -237,7 +237,7 @@ const HeroSection = () => {
             href="#projects"
             whileHover={{ scale: 1.06, y: -3 }}
             whileTap={{ scale: 0.98 }}
-            className="rounded-full bg-gradient-to-r from-[#67ff7d] to-[#d7db4a] px-6 py-3 sm:px-7 text-sm font-semibold text-black shadow-[0_0_26px_rgba(123,255,118,0.35)] md:px-8 md:py-3 md:text-lg"
+            className="rounded-full bg-gradient-to-r from-[#67ff7d] to-[#d7db4a] px-7 py-3 text-sm font-semibold text-black shadow-[0_0_26px_rgba(123,255,118,0.35)] md:px-8 md:py-3 md:text-lg"
           >
             View My Work
           </motion.a>
@@ -245,7 +245,7 @@ const HeroSection = () => {
             href="#contact"
             whileHover={{ scale: 1.06, y: -3 }}
             whileTap={{ scale: 0.98 }}
-            className="rounded-full border border-white/25 bg-black/55 px-6 py-3 sm:px-7 text-sm font-semibold text-white/92 transition hover:border-white/45 md:px-8 md:py-3 md:text-lg"
+            className="rounded-full border border-white/25 bg-black/55 px-7 py-3 text-sm font-semibold text-white/92 transition hover:border-white/45 md:px-8 md:py-3 md:text-lg"
           >
             Get In Touch
           </motion.a>
