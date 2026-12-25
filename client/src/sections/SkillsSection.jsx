@@ -174,7 +174,7 @@ const SkillsSection = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4"
           >
             {activeSkills.map((skill, index) => {
               const SkillIcon = skill.icon;
@@ -186,13 +186,13 @@ const SkillsSection = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: index * 0.05 }}
                   whileHover={{ y: -3, scale: 1.01 }}
-                  className="group rounded-2xl bg-black/35 p-3 transition hover:shadow-[0_0_20px_rgba(77,255,129,0.12)]"
+                  className="group rounded-2xl bg-black/35 px-2 py-3 sm:p-3 transition hover:shadow-[0_0_20px_rgba(77,255,129,0.12)]"
                 >
-                  <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-black/60 text-lg text-white/80 transition group-hover:text-[#7fff9f]">
+                  <div className="mx-auto mb-2 sm:mb-3 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-black/60 text-lg text-white/80 transition group-hover:text-[#7fff9f]">
                     <SkillIcon />
                   </div>
-                  <p className="text-center font-display text-[1.05rem] text-white">{skill.name}</p>
-                  <p className="mt-1 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white/45">
+                  <p className="text-center font-display text-[0.92rem] leading-tight text-white sm:text-[1.05rem]">{skill.name}</p>
+                  <p className="mt-1 text-center text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-white/45 sm:text-xs sm:tracking-[0.2em]">
                     {skill.level}
                   </p>
                 </motion.div>

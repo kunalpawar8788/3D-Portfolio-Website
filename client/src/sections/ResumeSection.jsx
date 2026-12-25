@@ -78,7 +78,7 @@ const ResumeSection = () => {
           subtitle="Professional credentials and recognized learning achievements"
         />
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-6">
           {certifications.map((cert, index) => (
             <motion.div
               key={cert.id}
@@ -87,11 +87,11 @@ const ResumeSection = () => {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
               whileHover={{ y: -6 }}
-              className="group relative overflow-hidden rounded-2xl border border-white/20 bg-black/60 p-6 backdrop-blur-md transition duration-300 hover:border-white/30 hover:shadow-[0_0_24px_rgba(77,255,129,0.15)]"
+              className="group relative overflow-hidden rounded-2xl border border-white/20 bg-black/60 p-4 backdrop-blur-md sm:p-6 transition duration-300 hover:border-white/30 hover:shadow-[0_0_24px_rgba(77,255,129,0.15)]"
             >
-              <div className="mb-4 flex items-center gap-4">
+              <div className="mb-3 flex items-center gap-3 sm:mb-4 sm:gap-4">
                 <div
-                  className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-black/80 text-2xl font-bold"
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-black/80 text-xl font-bold sm:h-14 sm:w-14 sm:text-2xl"
                   style={{ color: cert.color }}
                 >
                   ◆
@@ -104,15 +104,15 @@ const ResumeSection = () => {
                 </div>
               </div>
 
-              <h3 className="font-display text-lg font-semibold text-white mb-4 transition group-hover:text-[#4dff81]">
+              <h3 className="font-display text-base font-semibold leading-snug text-white mb-3 sm:text-lg sm:mb-4 transition group-hover:text-[#4dff81]">
                 {cert.title}
               </h3>
 
-              <div className="flex flex-wrap gap-2 mb-4">
+              <div className="flex flex-wrap gap-1.5 mb-3 sm:gap-2 sm:mb-4">
                 {cert.skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="inline-block rounded-full border border-white/20 bg-white/8 px-3 py-1.5 text-xs font-medium text-white/70 transition group-hover:border-[#4dff81]/40 group-hover:text-white/90"
+                    className="inline-block rounded-full border border-white/20 bg-white/8 px-2.5 py-1 text-[0.7rem] font-medium text-white/70 sm:px-3 sm:py-1.5 sm:text-xs transition group-hover:border-[#4dff81]/40 group-hover:text-white/90"
                   >
                     {skill}
                   </span>

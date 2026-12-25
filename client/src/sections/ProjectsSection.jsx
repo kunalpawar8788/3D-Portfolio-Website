@@ -13,7 +13,7 @@ const featuredProjects = [
     icon: FaEye,
     description:
       "Detects, tracks and counts vehicles in CCTV video, reads Indian number plates with multi-frame OCR voting, and estimates speed. Low-confidence results go to a human review queue instead of being guessed.",
-    stats: ["~20 FPS on a 4-core CPU", "10-page React dashboard", "59 automated tests"],
+    stats: ["~20 FPS on CPU", "10-page dashboard", "59 tests"],
     tech: ["YOLOv8", "ByteTrack", "OpenCV", "PaddleOCR", "PyTorch", "FastAPI", "Celery", "PostgreSQL", "React + TS", "Docker"],
   },
   {
@@ -22,7 +22,7 @@ const featuredProjects = [
     icon: FaSearch,
     description:
       "End-to-end RAG pipeline: PDF extraction, chunking, embeddings and semantic search across FAISS and ChromaDB. Prompts keep the model answering only from retrieved context, reducing hallucinations.",
-    stats: ["2 vector databases", "Tuned chunking & overlap", "Answers only from context"],
+    stats: ["2 vector DBs", "Tuned chunking", "Context-only answers"],
     tech: ["Python", "LLMs", "Embeddings", "FAISS", "ChromaDB", "Prompt Design"],
   },
 ];
@@ -69,28 +69,28 @@ const ProjectsSection = () => {
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ duration: 0.6, delay: index * 0.12 }}
                 whileHover={{ y: -6 }}
-                className="group relative overflow-hidden rounded-[1.75rem] border border-[#4dff81]/25 bg-black/50 p-6 backdrop-blur-md transition hover:border-[#4dff81]/60 hover:shadow-[0_0_30px_rgba(77,255,129,0.18)] md:p-7"
+                className="group relative overflow-hidden rounded-[1.75rem] border border-[#4dff81]/25 bg-black/50 backdrop-blur-md transition hover:border-[#4dff81]/60 hover:shadow-[0_0_30px_rgba(77,255,129,0.18)] p-5 sm:p-6 md:p-7"
               >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4bff78] to-[#d4d93c] text-xl text-black shadow-[0_0_20px_rgba(77,255,129,0.35)]">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="flex h-11 w-11 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4bff78] to-[#d4d93c] text-xl text-black shadow-[0_0_20px_rgba(77,255,129,0.35)]">
                     <Icon />
                   </div>
                   <div>
-                    <h3 className="font-display text-2xl font-bold text-white transition group-hover:text-[#7fff9f]">{project.title}</h3>
-                    <p className="text-sm font-medium text-[#7dffa8]">{project.tagline}</p>
+                    <h3 className="font-display text-xl font-bold leading-tight sm:text-2xl text-white transition group-hover:text-[#7fff9f]">{project.title}</h3>
+                    <p className="mt-0.5 text-[0.8rem] font-medium leading-snug text-[#7dffa8] sm:text-sm">{project.tagline}</p>
                   </div>
                 </div>
                 <p className="mt-5 text-sm leading-6 text-white/72">{project.description}</p>
-                <div className="mt-5 grid gap-2 sm:grid-cols-3">
+                <div className="mt-5 flex flex-wrap gap-2 sm:grid sm:grid-cols-3">
                   {project.stats.map((stat) => (
-                    <div key={stat} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center text-xs font-semibold text-white/85">
+                    <div key={stat} className="rounded-xl border border-[#4dff81]/20 bg-[#4dff81]/5 px-3 py-1.5 text-center text-[0.72rem] font-semibold text-white/85 sm:py-2 sm:text-xs">
                       {stat}
                     </div>
                   ))}
                 </div>
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-5 flex flex-wrap gap-1.5 sm:gap-2">
                   {project.tech.map((tech) => (
-                    <span key={tech} className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/70 transition group-hover:border-[#4dff81]/35">
+                    <span key={tech} className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[0.7rem] font-medium sm:px-3 sm:text-xs text-white/70 transition group-hover:border-[#4dff81]/35">
                       {tech}
                     </span>
                   ))}
