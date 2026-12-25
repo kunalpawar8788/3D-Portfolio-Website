@@ -5,23 +5,23 @@ import SectionHeading from "../components/SectionHeading";
 const timeline = [
   {
     year: "Profile",
-    title: "A Passionate Software Developer",
-    detail: "Focused on building practical, performant apps across frontend, backend, and full-stack systems.",
-  },
-  {
-    year: "About Me",
-    title: "Design + Engineering",
-    detail: "I like turning complex requirements into elegant interfaces and stable backend services.",
-  },
-  {
-    year: "Tech Stack",
-    title: "MERN + Motion + 3D",
-    detail: "React, Node.js, MongoDB, Framer Motion, GSAP, and Three.js are central to my current work.",
+    title: "AI / ML Engineer",
+    detail: "I build end-to-end AI applications in Python across Generative AI, LLMs, RAG, machine learning, NLP and computer vision.",
   },
   {
     year: "Now",
-    title: "Building Portfolio-Grade Products",
-    detail: "This site is shaped around my own GitHub projects and a cinematic presentation style.",
+    title: "Prompt Engineer at Zensar Technologies",
+    detail: "Quality-checking GenAI outputs across text, image and video with a 95%+ quality score: accuracy, hallucinations and instruction-following.",
+  },
+  {
+    year: "Flagship Build",
+    title: "OmniSense AI",
+    detail: "A computer vision traffic analytics and number plate recognition platform (YOLOv8, ByteTrack, OCR, FastAPI) running at ~20 FPS on CPU, with a React dashboard.",
+  },
+  {
+    year: "Tech Stack",
+    title: "Models to Product",
+    detail: "PyTorch, OpenCV, LangChain and vector databases on the AI side; FastAPI, React, Node.js, MongoDB, PostgreSQL, Docker and Three.js to ship it.",
   },
 ];
 

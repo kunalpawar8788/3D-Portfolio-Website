@@ -10,18 +10,18 @@ const experiences = [
     company: "Humming Byte Technologies Pvt. Ltd.",
     duration: "15 February 2024 - 15 August 2024",
     summary:
-      'Worked as a MERN stack intern on software development tasks, learning through real-world assignments and contributing in a professional environment.',
+      'Built and maintained REST APIs in Node.js/Express backed by MongoDB and SQL, connected React front ends to backend services, tested endpoints with Postman and containerised apps with Docker.',
     highlight: "Certificate of Internship | 15 August 2024",
     accent: "from-[#33ff88] to-[#15c46f]",
     side: "right",
   },
   {
     year: "2026 - Present",
-    role: "Prompt Engineer",
+    role: "Prompt Engineer (GenAI Evaluation & QC)",
     company: "Zensar Technologies",
     duration: "April 2026 - Present",
     summary:
-      "Started a new role at Zensar Technologies as a Prompt Engineer, currently contributing to prompt design and practical AI solution workflows.",
+      "Quality Checker on GenAI evaluation across text, image and video, keeping a 95%+ quality score. I flag hallucinations and inconsistencies, compare outputs from multiple LLMs, and design prompts for production LLM projects.",
     mentor: "Current Role",
     highlight: "Started in April and currently working",
     accent: "from-[#17d96b] to-[#1ec7a4]",

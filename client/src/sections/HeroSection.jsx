@@ -213,7 +213,7 @@ const HeroSection = () => {
       <main className="z-20 mx-auto flex w-full max-w-5xl flex-col items-center px-4 text-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:relative md:left-0 md:top-0 md:translate-x-0 md:translate-y-0 md:mt-20 md:justify-start md:px-2">
         <div className="pointer-events-none absolute left-1/2 top-[18%] h-[70vh] w-[140vw] -translate-x-1/2 bg-[radial-gradient(circle,rgba(104,255,159,0.12)_0%,rgba(104,255,159,0.06)_24%,transparent_58%)] blur-3xl" />
         <div className="rounded-full border border-[#54ff9d]/45 bg-black/45 px-5 py-1.5 text-[clamp(0.95rem,1.9vw,1.35rem)] font-medium text-[#54ff9d] md:px-6 md:py-1.5">
-          Full-Stack Developer
+          AI / ML Engineer
         </div>
 
         <motion.h1
@@ -229,7 +229,7 @@ const HeroSection = () => {
         </motion.h1>
 
         <p className="mt-5 max-w-3xl text-[clamp(1rem,1.65vw,1.35rem)] leading-relaxed text-white/72 md:leading-[1.45]">
-          I build scalable, high-performance web applications that solve real-world problems.
+          I build Generative AI, LLM, RAG and computer vision systems, and ship them as fast, polished web apps people actually use.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5 md:gap-4">
